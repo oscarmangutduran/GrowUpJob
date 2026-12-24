@@ -4,6 +4,7 @@ import { Slot, Tabs, usePathname, useRouter } from 'expo-router';
 import { Briefcase, Landmark, BookOpen, Building2, User } from 'lucide-react-native';
 import { DesktopTopNav, DesktopTabKey } from '../../src/components/common/DesktopTopNav';
 import { useAuth } from '../../src/context/AuthContext';
+import { useTheme } from '../../src/context/ThemeContext';
 
 const TAB_TO_PATH: Record<DesktopTabKey, string> = {
   Empleo: '/empleo',
@@ -29,6 +30,7 @@ export default function AppGroupLayout() {
   const pathname = usePathname();
   const router = useRouter();
   const { avatarUrl, userProfile } = useAuth();
+  const { colors, isDark } = useTheme();
 
   if (isDesktop) {
     const activeTab = pathnameToTab(pathname);
@@ -42,7 +44,7 @@ export default function AppGroupLayout() {
       .toUpperCase();
 
     return (
-      <View style={{ flex: 1, backgroundColor: '#f8fafc' }}>
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <DesktopTopNav
           activeTab={activeTab}
           userName={fullName}
@@ -51,7 +53,7 @@ export default function AppGroupLayout() {
           avatarUrl={avatarUrl}
           onSelectTab={(tab) => router.push(TAB_TO_PATH[tab] as any)}
         />
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, backgroundColor: colors.bg }}>
           <Slot />
         </View>
       </View>
@@ -62,13 +64,13 @@ export default function AppGroupLayout() {
     <Tabs
       screenOptions={{
         headerShown: true,
-        headerStyle: { backgroundColor: '#ffffff' },
-        headerTitleStyle: { fontWeight: '800', color: '#0f172a', fontSize: 17 },
-        tabBarActiveTintColor: '#2563eb',
-        tabBarInactiveTintColor: '#64748b',
+        headerStyle: { backgroundColor: colors.surface },
+        headerTitleStyle: { fontWeight: '800', color: colors.text, fontSize: 17 },
+        tabBarActiveTintColor: '#3b82f6',
+        tabBarInactiveTintColor: isDark ? '#94a3b8' : '#64748b',
         tabBarStyle: {
-          backgroundColor: '#ffffff',
-          borderTopColor: '#e2e8f0',
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
           height: 62,
           paddingBottom: 8,
           paddingTop: 6,

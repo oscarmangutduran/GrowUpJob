@@ -24,6 +24,7 @@ import {
   CheckCircle2,
 } from 'lucide-react-native';
 import { api } from '../../services/api';
+import { useTheme } from '../../context/ThemeContext';
 import { Course } from '../../types/database.types';
 
 interface DesktopCourse extends Course {
@@ -158,6 +159,7 @@ function getRibbonPalette(tone?: 'green' | 'blue' | 'amber' | 'indigo') {
 export default function CursosScreen() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
+  const { colors } = useTheme();
 
   const [courses, setCourses] = useState<DesktopCourse[]>(MOCK_COURSES);
   const [loading, setLoading] = useState(false);
@@ -214,7 +216,10 @@ export default function CursosScreen() {
   });
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={styles.scrollContent}
+    >
       <View style={styles.pageContainer}>
         {/* Header Row */}
         <View style={[styles.headerRow, isDesktop && styles.headerRowDesktop]}>
@@ -222,20 +227,20 @@ export default function CursosScreen() {
             <View style={styles.eyebrowPill}>
               <Text style={styles.eyebrowText}>FORMACIÓN SUBVENCIONADA & CERTIFICACIONES</Text>
             </View>
-            <Text style={[styles.pageTitle, isDesktop && styles.pageTitleDesktop]}>
+            <Text style={[styles.pageTitle, isDesktop && styles.pageTitleDesktop, { color: colors.text }]}>
               Catálogo de Cursos Oficiales y Especialización
             </Text>
-            <Text style={styles.pageSubtitle}>
+            <Text style={[styles.pageSubtitle, { color: colors.textMuted }]}>
               Cursos 100% gratuitos para personas empleadas y desempleadas financiados por fondos europeos y estatales.
             </Text>
           </View>
 
           <View style={styles.statsRow}>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>+50</Text>
+            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Text style={[styles.statValue, { color: colors.text }]}>+50</Text>
               <Text style={styles.statLabel}>PROGRAMAS ACTIVOS</Text>
             </View>
-            <View style={styles.statCard}>
+            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.statValue, { color: '#059669' }]}>100%</Text>
               <Text style={styles.statLabel}>SUBVENCIONADO</Text>
             </View>
@@ -252,6 +257,7 @@ export default function CursosScreen() {
                 style={[
                   styles.categoryCard,
                   isDesktop && styles.categoryCardDesktop,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
                   active && styles.categoryCardActive,
                 ]}
                 onPress={() => setSelectedCategory(active ? null : key)}
@@ -261,8 +267,8 @@ export default function CursosScreen() {
                   <Icon size={18} color="#2563eb" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.categoryTitle}>{label}</Text>
-                  <Text style={styles.categoryCount}>{count}</Text>
+                  <Text style={[styles.categoryTitle, { color: colors.text }]}>{label}</Text>
+                  <Text style={[styles.categoryCount, { color: colors.textMuted }]}>{count}</Text>
                 </View>
               </TouchableOpacity>
             );
@@ -270,11 +276,11 @@ export default function CursosScreen() {
         </View>
 
         {/* Search & Filter Box */}
-        <View style={styles.filterCard}>
-          <View style={styles.searchBox}>
+        <View style={[styles.filterCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={[styles.searchBox, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
             <Search size={16} color="#94a3b8" />
             <TextInput
-              style={styles.searchInput}
+              style={[styles.searchInput, { color: colors.text }]}
               placeholder="Buscar cursos por tecnología, temática o titulación..."
               placeholderTextColor="#94a3b8"
               value={search}
@@ -309,7 +315,14 @@ export default function CursosScreen() {
               const ribbon = getRibbonPalette(item.ribbonTone);
               const isSaved = !!savedIds[item.id];
               return (
-                <View key={item.id} style={[styles.card, isDesktop && styles.cardDesktop]}>
+                <View
+                  key={item.id}
+                  style={[
+                    styles.card,
+                    isDesktop && styles.cardDesktop,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                >
                   {/* Top Ribbon */}
                   <View style={[styles.cardRibbon, { backgroundColor: ribbon.bg }]}>
                     <Award size={13} color={ribbon.text} />
@@ -320,7 +333,7 @@ export default function CursosScreen() {
 
                   <View style={styles.cardBody}>
                     <View style={styles.cardTitleRow}>
-                      <Text style={styles.cardTitle}>{item.titulo}</Text>
+                      <Text style={[styles.cardTitle, { color: colors.text }]}>{item.titulo}</Text>
                       <TouchableOpacity
                         style={styles.bookmarkSquare}
                         onPress={() => setSavedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
@@ -371,10 +384,10 @@ export default function CursosScreen() {
                     )}
 
                     {/* Footer */}
-                    <View style={styles.cardFooter}>
+                    <View style={[styles.cardFooter, { borderTopColor: colors.borderLight }]}>
                       <View>
                         <Text style={styles.matriculaLabel}>MATRÍCULA</Text>
-                        <Text style={styles.matriculaPrice}>
+                        <Text style={[styles.matriculaPrice, { color: colors.text }]}>
                           {item.matriculaLabel || item.precio}
                         </Text>
                       </View>

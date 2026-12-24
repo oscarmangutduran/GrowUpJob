@@ -22,6 +22,7 @@ import {
   CheckCircle2,
 } from 'lucide-react-native';
 import { api } from '../../services/api';
+import { useTheme } from '../../context/ThemeContext';
 import { PublicJob } from '../../types/database.types';
 
 interface DesktopPublicJob extends PublicJob {
@@ -134,6 +135,7 @@ function getBannerColors(tone?: 'red' | 'green' | 'blue' | 'slate') {
 export default function EmpleoPublicoScreen() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
+  const { colors } = useTheme();
 
   const [convocatorias, setConvocatorias] = useState<DesktopPublicJob[]>(MOCK_PUBLIC_JOBS);
   const [loading, setLoading] = useState(false);
@@ -186,7 +188,10 @@ export default function EmpleoPublicoScreen() {
   const totalPlazas = filteredConvocatorias.reduce((acc, item) => acc + (item.plazas || 0), 0);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={styles.scrollContent}
+    >
       <View style={styles.pageContainer}>
         {/* Top Page Header */}
         <View style={[styles.headerRow, isDesktop && styles.headerRowDesktop]}>
@@ -194,20 +199,20 @@ export default function EmpleoPublicoScreen() {
             <View style={styles.eyebrowPill}>
               <Text style={styles.eyebrowText}>BOLETÍN OFICIAL DEL ESTADO & CCAA</Text>
             </View>
-            <Text style={[styles.pageTitle, isDesktop && styles.pageTitleDesktop]}>
+            <Text style={[styles.pageTitle, isDesktop && styles.pageTitleDesktop, { color: colors.text }]}>
               Portal Oficial de Oposiciones & Empleo Público
             </Text>
-            <Text style={styles.pageSubtitle}>
+            <Text style={[styles.pageSubtitle, { color: colors.textMuted }]}>
               Convocatorias verificadas de la Administración General del Estado, CCAA y Entidades Locales.
             </Text>
           </View>
 
           <View style={styles.statsRow}>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>{totalPlazas}</Text>
+            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Text style={[styles.statValue, { color: colors.text }]}>{totalPlazas}</Text>
               <Text style={styles.statLabel}>PLAZAS EN PLAZO</Text>
             </View>
-            <View style={styles.statCard}>
+            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.statValue, { color: '#2563eb' }]}>{filteredConvocatorias.length}</Text>
               <Text style={styles.statLabel}>CONVOCATORIAS</Text>
             </View>
@@ -215,11 +220,11 @@ export default function EmpleoPublicoScreen() {
         </View>
 
         {/* Search & Filter Box */}
-        <View style={styles.filterCard}>
-          <View style={styles.searchBox}>
+        <View style={[styles.filterCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={[styles.searchBox, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
             <Search size={16} color="#94a3b8" />
             <TextInput
-              style={styles.searchInput}
+              style={[styles.searchInput, { color: colors.text }]}
               placeholder="Buscar por titulación, cuerpo, código BOE o localidad..."
               placeholderTextColor="#94a3b8"
               value={search}
@@ -254,7 +259,14 @@ export default function EmpleoPublicoScreen() {
               const banner = getBannerColors(item.statusTone);
               const isSaved = !!savedIds[item.id];
               return (
-                <View key={item.id} style={[styles.card, isDesktop && styles.cardDesktop]}>
+                <View
+                  key={item.id}
+                  style={[
+                    styles.card,
+                    isDesktop && styles.cardDesktop,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                >
                   {/* Top Status Banner */}
                   <View style={[styles.cardTopBanner, { backgroundColor: banner.bg }]}>
                     <View style={styles.bannerLeft}>
@@ -278,25 +290,25 @@ export default function EmpleoPublicoScreen() {
 
                   {/* Body */}
                   <View style={styles.cardBody}>
-                    <Text style={styles.cardTitle}>{item.titulo}</Text>
-                    <Text style={styles.cardOrganismo}>{item.organismo}</Text>
+                    <Text style={[styles.cardTitle, { color: colors.text }]}>{item.titulo}</Text>
+                    <Text style={[styles.cardOrganismo, { color: colors.textMuted }]}>{item.organismo}</Text>
 
                     <View style={styles.infoBoxesRow}>
-                      <View style={styles.infoBox}>
+                      <View style={[styles.infoBox, { backgroundColor: colors.surfaceAlt, borderColor: colors.borderLight }]}>
                         <Users size={15} color="#2563eb" />
                         <View style={{ flex: 1 }}>
-                          <Text style={styles.infoBoxTitle}>{item.plazas} Plazas</Text>
-                          <Text style={styles.infoBoxSub}>{item.turno || item.tipo}</Text>
+                          <Text style={[styles.infoBoxTitle, { color: colors.text }]}>{item.plazas} Plazas</Text>
+                          <Text style={[styles.infoBoxSub, { color: colors.textMuted }]}>{item.turno || item.tipo}</Text>
                         </View>
                       </View>
 
-                      <View style={styles.infoBox}>
+                      <View style={[styles.infoBox, { backgroundColor: colors.surfaceAlt, borderColor: colors.borderLight }]}>
                         <GraduationCap size={15} color="#7c3aed" />
                         <View style={{ flex: 1 }}>
-                          <Text style={styles.infoBoxTitle} numberOfLines={1}>
+                          <Text style={[styles.infoBoxTitle, { color: colors.text }]} numberOfLines={1}>
                             {item.titulacion || item.requisitos?.[0] || 'Grado Universitario'}
                           </Text>
-                          <Text style={styles.infoBoxSub}>Titulación mínima</Text>
+                          <Text style={[styles.infoBoxSub, { color: colors.textMuted }]}>Titulación mínima</Text>
                         </View>
                       </View>
                     </View>

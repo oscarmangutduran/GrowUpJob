@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { api } from '../../services/api';
+import { useTheme } from '../../context/ThemeContext';
 import { Company } from '../../types/database.types';
 
 interface DesktopCompany extends Company {
@@ -120,6 +121,7 @@ function getToneStyles(tone: string) {
 export default function EmpresasScreen() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
+  const { colors } = useTheme();
 
   const [companies, setCompanies] = useState<DesktopCompany[]>(MOCK_COMPANIES);
   const [loading, setLoading] = useState(false);
@@ -213,7 +215,10 @@ export default function EmpresasScreen() {
   });
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={styles.scrollContent}
+    >
       <View style={styles.pageContainer}>
         {/* Header Row */}
         <View style={[styles.headerRow, isDesktop && styles.headerRowDesktop]}>
@@ -222,21 +227,21 @@ export default function EmpresasScreen() {
               <Award size={12} color="#2563eb" />
               <Text style={styles.eyebrowText}>ACREDITACIÓN DE EMPLEADORES & TRATO A CANDIDATOS</Text>
             </View>
-            <Text style={[styles.pageTitle, isDesktop && styles.pageTitleDesktop]}>
+            <Text style={[styles.pageTitle, isDesktop && styles.pageTitleDesktop, { color: colors.text }]}>
               Insignias y Cultura Verificada por Candidatos
             </Text>
-            <Text style={styles.pageSubtitle}>
+            <Text style={[styles.pageSubtitle, { color: colors.textMuted }]}>
               Insignias basadas en la respuesta real a candidaturas (tiempo &lt; 24h, ausencia de ghosting y
               feedback garantizado) y valoraciones de procesos de selección.
             </Text>
           </View>
 
           <View style={styles.statsRow}>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>4</Text>
+            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Text style={[styles.statValue, { color: colors.text }]}>4</Text>
               <Text style={styles.statLabel}>EMPRESAS TOP</Text>
             </View>
-            <View style={styles.statCard}>
+            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.statValue, { color: '#059669' }]}>0%</Text>
               <Text style={styles.statLabel}>GHOSTING AUDITADO</Text>
             </View>
@@ -277,11 +282,11 @@ export default function EmpresasScreen() {
         </View>
 
         {/* Search & Badge Filter Card */}
-        <View style={styles.filterCard}>
-          <View style={styles.searchBox}>
+        <View style={[styles.filterCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={[styles.searchBox, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
             <Search size={16} color="#94a3b8" />
             <TextInput
-              style={styles.searchInput}
+              style={[styles.searchInput, { color: colors.text }]}
               placeholder="Buscar empresa por nombre, sector o insignia..."
               placeholderTextColor="#94a3b8"
               value={search}
@@ -319,7 +324,14 @@ export default function EmpresasScreen() {
               const isSaved = !!savedIds[item.id];
               const isGreen = item.logo_color === '#059669' || idx % 2 === 1;
               return (
-                <View key={item.id} style={[styles.card, isDesktop && styles.cardDesktop]}>
+                <View
+                  key={item.id}
+                  style={[
+                    styles.card,
+                    isDesktop && styles.cardDesktop,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                >
                   {/* Top Header */}
                   <View style={styles.cardHeader}>
                     <View
@@ -333,16 +345,16 @@ export default function EmpresasScreen() {
 
                     <View style={{ flex: 1 }}>
                       <View style={styles.companyNameRow}>
-                        <Text style={styles.companyName}>{item.nombre}</Text>
+                        <Text style={[styles.companyName, { color: colors.text }]}>{item.nombre}</Text>
                         {item.verificada && <CheckCircle2 size={15} color="#2563eb" />}
                       </View>
-                      <Text style={styles.companyMeta}>
+                      <Text style={[styles.companyMeta, { color: colors.textMuted }]}>
                         {item.sector} · {item.tamano}
                       </Text>
                     </View>
 
                     <TouchableOpacity
-                      style={styles.bookmarkSquare}
+                      style={[styles.bookmarkSquare, { borderColor: colors.border }]}
                       onPress={() => setSavedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
                     >
                       <Bookmark
@@ -354,15 +366,15 @@ export default function EmpresasScreen() {
                   </View>
 
                   {/* 3-Column Metrics Box */}
-                  <View style={styles.metricsBox}>
+                  <View style={[styles.metricsBox, { backgroundColor: colors.surfaceAlt, borderColor: colors.borderLight }]}>
                     <View style={styles.metricCol}>
                       <View style={styles.metricValueRow}>
                         <Zap size={13} color="#d97706" />
-                        <Text style={styles.metricValue}>{item.tiempo_respuesta}</Text>
+                        <Text style={[styles.metricValue, { color: colors.text }]}>{item.tiempo_respuesta}</Text>
                       </View>
                       <Text style={styles.metricLabel}>Respuesta media</Text>
                     </View>
-                    <View style={styles.metricDivider} />
+                    <View style={[styles.metricDivider, { backgroundColor: colors.border }]} />
                     <View style={styles.metricCol}>
                       <View style={styles.metricValueRow}>
                         <CheckCircle2 size={13} color="#059669" />
@@ -370,17 +382,17 @@ export default function EmpresasScreen() {
                       </View>
                       <Text style={styles.metricLabel}>Tasa ghosting</Text>
                     </View>
-                    <View style={styles.metricDivider} />
+                    <View style={[styles.metricDivider, { backgroundColor: colors.border }]} />
                     <View style={styles.metricCol}>
                       <View style={styles.metricValueRow}>
                         <Star size={13} color="#f59e0b" fill="#f59e0b" />
-                        <Text style={styles.metricValue}>{item.rating_entrevistas}</Text>
+                        <Text style={[styles.metricValue, { color: colors.text }]}>{item.rating_entrevistas}</Text>
                       </View>
                       <Text style={styles.metricLabel}>En entrevistas</Text>
                     </View>
                   </View>
 
-                  <Text style={styles.description}>{item.descripcion}</Text>
+                  <Text style={[styles.description, { color: colors.textSecondary }]}>{item.descripcion}</Text>
 
                   {/* Trato a Candidaturas */}
                   <Text style={styles.badgesSectionLabel}>TRATO A CANDIDATURAS</Text>

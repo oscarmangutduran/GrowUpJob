@@ -38,6 +38,7 @@ import { signOut } from '../../services/auth';
 import { uploadUserCV } from '../../services/cvStorage';
 import { pickAndUploadUserAvatar } from '../../services/avatarStorage';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { Profile } from '../../types/database.types';
 
 const MOCK_PROFILE: Profile = {
@@ -128,6 +129,7 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
   const { avatarUrl, setAvatarUrl, userProfile, updateUserProfile } = useAuth();
+  const { colors } = useTheme();
 
   const [profile, setProfile] = useState<Profile>({
     ...MOCK_PROFILE,
@@ -272,12 +274,15 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
   const currentApps = APPLICATIONS_BY_TAB[activeAppTab];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={styles.scrollContent}
+    >
       <View style={[styles.pageContainer, isDesktop && styles.desktopGrid]}>
         {/* LEFT COLUMN */}
         <View style={isDesktop ? styles.leftColumn : styles.fullColumn}>
           {/* 1. Profile Summary Card */}
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.profileTopRow}>
               <TouchableOpacity
                 style={styles.avatarTouchable}
@@ -303,10 +308,10 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
                 <View style={styles.nameRow}>
-                  <Text style={styles.nameText}>{fullName}</Text>
+                  <Text style={[styles.nameText, { color: colors.text }]}>{fullName}</Text>
                   <CheckCircle2 size={15} color="#2563eb" />
                 </View>
-                <Text style={styles.headlineText}>{profile.headline}</Text>
+                <Text style={[styles.headlineText, { color: colors.textSecondary }]}>{profile.headline}</Text>
                 <View style={styles.locationRow}>
                   <Mail size={12} color="#94a3b8" />
                   <Text style={styles.locationText}>{profile.email}</Text>
@@ -355,9 +360,9 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
           </View>
 
           {/* 2. Curriculum Vitae Card */}
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.sectionLabel}>CURRICULUM VITAE</Text>
+              <Text style={[styles.sectionLabel, { color: colors.text }]}>CURRICULUM VITAE</Text>
               <View style={styles.atsBadge}>
                 <Text style={styles.atsBadgeText}>Indexado ATS</Text>
               </View>
@@ -409,9 +414,9 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
           </View>
 
           {/* 3. Redes & Portfolio Card */}
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.sectionLabel}>REDES & PORTFOLIO</Text>
+              <Text style={[styles.sectionLabel, { color: colors.text }]}>REDES & PORTFOLIO</Text>
               <TouchableOpacity style={styles.plusBtn}>
                 <Plus size={14} color="#475569" />
               </TouchableOpacity>
@@ -437,9 +442,9 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
           </View>
 
           {/* 4. Idiomas Acreditados Card */}
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.sectionLabel}>IDIOMAS ACREDITADOS</Text>
+              <Text style={[styles.sectionLabel, { color: colors.text }]}>IDIOMAS ACREDITADOS</Text>
               <TouchableOpacity style={styles.plusBtn}>
                 <Plus size={14} color="#475569" />
               </TouchableOpacity>
@@ -477,10 +482,10 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
         {/* RIGHT COLUMN */}
         <View style={styles.rightColumn}>
           {/* 1. Mis Candidaturas Activas */}
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.appsHeaderRow}>
               <View>
-                <Text style={styles.cardBigTitle}>Mis Candidaturas Activas</Text>
+                <Text style={[styles.cardBigTitle, { color: colors.text }]}>Mis Candidaturas Activas</Text>
                 <Text style={styles.cardSubTitle}>Seguimiento en tiempo real conectado a base de datos</Text>
               </View>
               <View style={styles.activasPill}>
@@ -576,9 +581,9 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
           </View>
 
           {/* 2. Experiencia Laboral */}
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.sectionLabel}>EXPERIENCIA LABORAL</Text>
+              <Text style={[styles.sectionLabel, { color: colors.text }]}>EXPERIENCIA LABORAL</Text>
               <TouchableOpacity style={styles.plusBtn}>
                 <Plus size={14} color="#475569" />
               </TouchableOpacity>

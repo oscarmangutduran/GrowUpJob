@@ -22,8 +22,11 @@ import {
   Sparkles,
   AlertCircle,
   CheckCheck,
+  Sun,
+  Moon,
 } from 'lucide-react-native';
 import { BrandLogo, BrandText } from './BrandLogo';
+import { useTheme } from '../../context/ThemeContext';
 
 export type DesktopTabKey = 'Empleo' | 'Público' | 'Cursos' | 'Empresas' | 'Perfil' | 'Insignias';
 
@@ -94,6 +97,7 @@ export function DesktopTopNav({
 }: DesktopTopNavProps) {
   const [modalVisible, setModalVisible] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
+  const { isDark, colors, toggleTheme } = useTheme();
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -132,7 +136,7 @@ export function DesktopTopNav({
   };
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
       <View style={styles.inner}>
         {/* Left: Brand */}
         <TouchableOpacity
@@ -141,7 +145,7 @@ export function DesktopTopNav({
           activeOpacity={0.85}
         >
           <BrandLogo size={34} />
-          <BrandText isDark={false} size="sm" />
+          <BrandText isDark={isDark} size="sm" />
         </TouchableOpacity>
 
         {/* Center: Navigation Links */}
@@ -151,12 +155,24 @@ export function DesktopTopNav({
             return (
               <TouchableOpacity
                 key={key}
-                style={[styles.navItem, isActive && styles.navItemActive]}
+                style={[
+                  styles.navItem,
+                  isActive && (isDark ? styles.navItemActiveDark : styles.navItemActive),
+                ]}
                 onPress={() => onSelectTab(key)}
                 activeOpacity={0.75}
               >
-                <Icon size={15} color={isActive ? '#2563eb' : '#64748b'} />
-                <Text style={[styles.navItemText, isActive && styles.navItemTextActive]}>
+                <Icon
+                  size={15}
+                  color={isActive ? (isDark ? '#60a5fa' : '#2563eb') : colors.textMuted}
+                />
+                <Text
+                  style={[
+                    styles.navItemText,
+                    { color: colors.textSecondary },
+                    isActive && { color: isDark ? '#60a5fa' : '#2563eb', fontWeight: '700' },
+                  ]}
+                >
                   {label}
                 </Text>
               </TouchableOpacity>
@@ -164,26 +180,42 @@ export function DesktopTopNav({
           })}
         </View>
 
-        {/* Right: Verified Pill, Bell, User */}
+        {/* Right: Verified Pill, Theme Toggle, Bell, User */}
         <View style={styles.rightActions}>
           <TouchableOpacity
             style={[
               styles.verifiedPill,
+              isDark && styles.verifiedPillDark,
               activeTab === 'Insignias' && styles.verifiedPillActive,
             ]}
             onPress={() => onSelectTab('Insignias')}
             activeOpacity={0.8}
           >
-            <CheckCircle2 size={14} color="#059669" />
-            <Text style={styles.verifiedPillText}>Perfil Verificado</Text>
+            <CheckCircle2 size={14} color={isDark ? '#34d399' : '#059669'} />
+            <Text style={[styles.verifiedPillText, isDark && { color: '#34d399' }]}>
+              Perfil Verificado
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.bellBtn, modalVisible && styles.bellBtnActive]}
+            style={[styles.themeToggleBtn, isDark && styles.themeToggleBtnDark]}
+            onPress={toggleTheme}
+            activeOpacity={0.75}
+            accessibilityLabel={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          >
+            {isDark ? (
+              <Sun size={18} color="#fbbf24" />
+            ) : (
+              <Moon size={18} color="#475569" />
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.bellBtn, modalVisible && (isDark ? styles.bellBtnActiveDark : styles.bellBtnActive)]}
             onPress={() => setModalVisible(true)}
             activeOpacity={0.75}
           >
-            <Bell size={18} color={modalVisible ? '#2563eb' : '#475569'} />
+            <Bell size={18} color={modalVisible ? '#2563eb' : colors.textSecondary} />
             {unreadCount > 0 && (
               <View style={styles.bellBadge}>
                 <Text style={styles.bellBadgeText}>{unreadCount}</Text>
@@ -192,7 +224,10 @@ export function DesktopTopNav({
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.userPill}
+            style={[
+              styles.userPill,
+              { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+            ]}
             onPress={() => onSelectTab('Perfil')}
             activeOpacity={0.8}
           >
@@ -204,8 +239,8 @@ export function DesktopTopNav({
               )}
             </View>
             <View>
-              <Text style={styles.userName}>{userName}</Text>
-              <Text style={styles.userRole}>{userRole}</Text>
+              <Text style={[styles.userName, { color: colors.text }]}>{userName}</Text>
+              <Text style={[styles.userRole, { color: colors.textMuted }]}>{userRole}</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -219,12 +254,15 @@ export function DesktopTopNav({
         onRequestClose={() => setModalVisible(false)}
       >
         <Pressable style={styles.modalOverlay} onPress={() => setModalVisible(false)}>
-          <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
+          <Pressable
+            style={[styles.modalCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            onPress={(e) => e.stopPropagation()}
+          >
             {/* Modal Header */}
-            <View style={styles.modalHeader}>
+            <View style={[styles.modalHeader, { borderBottomColor: colors.borderLight }]}>
               <View style={styles.modalTitleRow}>
                 <Bell size={18} color="#2563eb" />
-                <Text style={styles.modalTitle}>Notificaciones</Text>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>Notificaciones</Text>
                 {unreadCount > 0 && (
                   <View style={styles.modalCountPill}>
                     <Text style={styles.modalCountText}>{unreadCount} nuevas</Text>
@@ -233,24 +271,31 @@ export function DesktopTopNav({
               </View>
 
               <TouchableOpacity
-                style={styles.closeBtn}
+                style={[styles.closeBtn, { backgroundColor: colors.surfaceAlt }]}
                 onPress={() => setModalVisible(false)}
                 activeOpacity={0.75}
               >
-                <X size={18} color="#64748b" />
+                <X size={18} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
 
             {/* Subheader actions */}
-            <View style={styles.modalSubBar}>
-              <Text style={styles.modalSubText}>Actividad reciente de tu perfil y candidaturas</Text>
+            <View
+              style={[
+                styles.modalSubBar,
+                { backgroundColor: colors.surfaceAlt, borderBottomColor: colors.borderLight },
+              ]}
+            >
+              <Text style={[styles.modalSubText, { color: colors.textMuted }]}>
+                Actividad reciente de tu perfil y candidaturas
+              </Text>
               {unreadCount > 0 && (
                 <TouchableOpacity
                   style={styles.markAllBtn}
                   onPress={handleMarkAllRead}
                   activeOpacity={0.75}
                 >
-                  <CheckCheck size={14} color="#2563eb" />
+                  <CheckCheck size={14} color="#3b82f6" />
                   <Text style={styles.markAllText}>Marcar todas como leídas</Text>
                 </TouchableOpacity>
               )}
@@ -261,19 +306,29 @@ export function DesktopTopNav({
               {notifications.map((item) => (
                 <TouchableOpacity
                   key={item.id}
-                  style={[styles.notifCard, !item.read && styles.notifCardUnread]}
+                  style={[
+                    styles.notifCard,
+                    { backgroundColor: colors.surface, borderColor: colors.borderLight },
+                    !item.read && (isDark ? styles.notifCardUnreadDark : styles.notifCardUnread),
+                  ]}
                   onPress={() => handleSelectNotification(item)}
                   activeOpacity={0.8}
                 >
                   {renderNotifIcon(item.tone)}
                   <View style={{ flex: 1 }}>
                     <View style={styles.notifTopRow}>
-                      <Text style={[styles.notifTitle, !item.read && styles.notifTitleUnread]}>
+                      <Text
+                        style={[
+                          styles.notifTitle,
+                          { color: colors.textSecondary },
+                          !item.read && { color: colors.text, fontWeight: '800' },
+                        ]}
+                      >
                         {item.title}
                       </Text>
                       {!item.read && <View style={styles.unreadDot} />}
                     </View>
-                    <Text style={styles.notifDesc}>{item.description}</Text>
+                    <Text style={[styles.notifDesc, { color: colors.textMuted }]}>{item.description}</Text>
                     <Text style={styles.notifTime}>{item.time}</Text>
                   </View>
                 </TouchableOpacity>
@@ -281,7 +336,7 @@ export function DesktopTopNav({
             </ScrollView>
 
             {/* Footer */}
-            <View style={styles.modalFooter}>
+            <View style={[styles.modalFooter, { borderTopColor: colors.borderLight }]}>
               <TouchableOpacity
                 style={styles.footerCloseBtn}
                 onPress={() => setModalVisible(false)}
@@ -337,6 +392,9 @@ const styles = StyleSheet.create({
   navItemActive: {
     backgroundColor: '#eff6ff',
   },
+  navItemActiveDark: {
+    backgroundColor: 'rgba(59, 130, 246, 0.16)',
+  },
   navItemText: {
     fontSize: 13.5,
     fontWeight: '600',
@@ -362,6 +420,10 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 10,
   },
+  verifiedPillDark: {
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    borderColor: 'rgba(52, 211, 153, 0.3)',
+  },
   verifiedPillActive: {
     backgroundColor: '#d1fae5',
     borderColor: '#10b981',
@@ -371,6 +433,20 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#047857',
   },
+  themeToggleBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  themeToggleBtnDark: {
+    backgroundColor: '#1e293b',
+    borderColor: '#334155',
+  },
   bellBtn: {
     position: 'relative',
     padding: 8,
@@ -378,6 +454,9 @@ const styles = StyleSheet.create({
   },
   bellBtnActive: {
     backgroundColor: '#eff6ff',
+  },
+  bellBtnActiveDark: {
+    backgroundColor: 'rgba(59, 130, 246, 0.16)',
   },
   bellBadge: {
     position: 'absolute',
@@ -542,6 +621,10 @@ const styles = StyleSheet.create({
   notifCardUnread: {
     backgroundColor: '#f8faff',
     borderColor: '#dbeafe',
+  },
+  notifCardUnreadDark: {
+    backgroundColor: '#172554',
+    borderColor: '#1e3a8a',
   },
   notifIconBox: {
     width: 36,

@@ -26,6 +26,7 @@ import {
   Banknote,
 } from 'lucide-react-native';
 import { api } from '../../services/api';
+import { useTheme } from '../../context/ThemeContext';
 import { JobListing } from '../../types/database.types';
 
 const MOCK_JOBS: JobListing[] = [
@@ -125,6 +126,7 @@ function getLogoPalette(initial: string) {
 export default function EmpleoScreen({ navigation }: any) {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
+  const { colors, isDark } = useTheme();
 
   const [jobs, setJobs] = useState<JobListing[]>(MOCK_JOBS);
   const [loading, setLoading] = useState(false);
@@ -178,7 +180,7 @@ export default function EmpleoScreen({ navigation }: any) {
     const isDestacada = item.badge === 'Destacada';
 
     return (
-      <View key={item.id} style={styles.card}>
+      <View key={item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.cardTopRow}>
           <View style={[styles.logoBox, { backgroundColor: palette.bg }]}>
             <Text style={[styles.logoText, { color: palette.text }]}>{item.logo_initial}</Text>
@@ -186,7 +188,7 @@ export default function EmpleoScreen({ navigation }: any) {
 
           <View style={styles.cardTitleBlock}>
             <View style={styles.companyRow}>
-              <Text style={styles.companyText}>{item.company}</Text>
+              <Text style={[styles.companyText, { color: colors.textSecondary }]}>{item.company}</Text>
               {item.badge && (
                 <View
                   style={[
@@ -206,7 +208,7 @@ export default function EmpleoScreen({ navigation }: any) {
                 </View>
               )}
             </View>
-            <Text style={styles.jobTitle}>{item.title}</Text>
+            <Text style={[styles.jobTitle, { color: colors.text }]}>{item.title}</Text>
           </View>
 
           <TouchableOpacity
@@ -241,13 +243,13 @@ export default function EmpleoScreen({ navigation }: any) {
 
         <View style={styles.tagsRow}>
           {item.tags.map((tag, idx) => (
-            <View key={idx} style={styles.tagPill}>
-              <Text style={styles.tagText}>{tag}</Text>
+            <View key={idx} style={[styles.tagPill, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+              <Text style={[styles.tagText, { color: colors.textSecondary }]}>{tag}</Text>
             </View>
           ))}
         </View>
 
-        <View style={styles.cardFooter}>
+        <View style={[styles.cardFooter, { borderTopColor: colors.borderLight }]}>
           <View style={styles.postedRow}>
             <Clock size={13} color="#94a3b8" />
             <Text style={styles.postedText}>Publicado {item.posted_at}</Text>
@@ -271,19 +273,19 @@ export default function EmpleoScreen({ navigation }: any) {
   };
 
   const renderFiltersSidebar = () => (
-    <View style={styles.sidebar}>
+    <View style={[styles.sidebar, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.sidebarHeader}>
         <Filter size={15} color="#2563eb" />
-        <Text style={styles.sidebarHeaderTitle}>FILTROS DE BÚSQUEDA</Text>
+        <Text style={[styles.sidebarHeaderTitle, { color: colors.text }]}>FILTROS DE BÚSQUEDA</Text>
       </View>
 
       {/* Buscar */}
       <View style={styles.filterSection}>
-        <Text style={styles.filterLabel}>BUSCAR</Text>
-        <View style={styles.sidebarSearchBox}>
+        <Text style={[styles.filterLabel, { color: colors.textMuted }]}>BUSCAR</Text>
+        <View style={[styles.sidebarSearchBox, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
           <Search size={15} color="#94a3b8" />
           <TextInput
-            style={styles.sidebarSearchInput}
+            style={[styles.sidebarSearchInput, { color: colors.text }]}
             placeholder="Puesto, tecnología, empresa..."
             placeholderTextColor="#94a3b8"
             value={search}
@@ -294,18 +296,28 @@ export default function EmpleoScreen({ navigation }: any) {
 
       {/* Modalidad */}
       <View style={styles.filterSection}>
-        <Text style={styles.filterLabel}>MODALIDAD DE TRABAJO</Text>
+        <Text style={[styles.filterLabel, { color: colors.textMuted }]}>MODALIDAD DE TRABAJO</Text>
         <View style={styles.modalityGrid}>
           {MODALITIES.map((item) => {
             const active = modality === item;
             return (
               <TouchableOpacity
                 key={item}
-                style={[styles.modalityBtn, active && styles.modalityBtnActive]}
+                style={[
+                  styles.modalityBtn,
+                  { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+                  active && styles.modalityBtnActive,
+                ]}
                 onPress={() => setModality(item)}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.modalityBtnText, active && styles.modalityBtnTextActive]}>
+                <Text
+                  style={[
+                    styles.modalityBtnText,
+                    { color: colors.textSecondary },
+                    active && styles.modalityBtnTextActive,
+                  ]}
+                >
                   {item}
                 </Text>
               </TouchableOpacity>
@@ -316,18 +328,28 @@ export default function EmpleoScreen({ navigation }: any) {
 
       {/* Rango Salarial */}
       <View style={styles.filterSection}>
-        <Text style={styles.filterLabel}>RANGO SALARIAL MÍNIMO</Text>
+        <Text style={[styles.filterLabel, { color: colors.textMuted }]}>RANGO SALARIAL MÍNIMO</Text>
         <View style={styles.salaryList}>
           {SALARY_RANGES.map((range) => {
             const active = minSalary === range.min;
             return (
               <TouchableOpacity
                 key={range.label}
-                style={[styles.salaryOption, active && styles.salaryOptionActive]}
+                style={[
+                  styles.salaryOption,
+                  { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+                  active && styles.salaryOptionActive,
+                ]}
                 onPress={() => setMinSalary(range.min)}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.salaryOptionText, active && styles.salaryOptionTextActive]}>
+                <Text
+                  style={[
+                    styles.salaryOptionText,
+                    { color: colors.textSecondary },
+                    active && styles.salaryOptionTextActive,
+                  ]}
+                >
                   {range.label}
                 </Text>
                 {active && <Check size={14} color="#059669" />}
@@ -339,18 +361,28 @@ export default function EmpleoScreen({ navigation }: any) {
 
       {/* Tipo de Jornada */}
       <View style={styles.filterSection}>
-        <Text style={styles.filterLabel}>TIPO DE JORNADA</Text>
+        <Text style={[styles.filterLabel, { color: colors.textMuted }]}>TIPO DE JORNADA</Text>
         <View style={styles.jornadaRow}>
           {JORNADAS.map((item) => {
             const active = jornada === item;
             return (
               <TouchableOpacity
                 key={item}
-                style={[styles.jornadaBtn, active && styles.jornadaBtnActive]}
+                style={[
+                  styles.jornadaBtn,
+                  { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+                  active && (isDark ? { backgroundColor: '#2563eb', borderColor: '#2563eb' } : styles.jornadaBtnActive),
+                ]}
                 onPress={() => setJornada(item)}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.jornadaBtnText, active && styles.jornadaBtnTextActive]}>
+                <Text
+                  style={[
+                    styles.jornadaBtnText,
+                    { color: colors.textSecondary },
+                    active && styles.jornadaBtnTextActive,
+                  ]}
+                >
                   {item}
                 </Text>
               </TouchableOpacity>
@@ -360,10 +392,12 @@ export default function EmpleoScreen({ navigation }: any) {
       </View>
 
       {/* Empresas Verificadas */}
-      <View style={styles.verifiedToggleRow}>
+      <View style={[styles.verifiedToggleRow, { borderTopColor: colors.borderLight }]}>
         <View style={{ flex: 1, paddingRight: 8 }}>
-          <Text style={styles.verifiedToggleTitle}>Empresas Verificadas</Text>
-          <Text style={styles.verifiedToggleSub}>Solo ofertas con validación oficial</Text>
+          <Text style={[styles.verifiedToggleTitle, { color: colors.text }]}>Empresas Verificadas</Text>
+          <Text style={[styles.verifiedToggleSub, { color: colors.textMuted }]}>
+            Solo ofertas con validación oficial
+          </Text>
         </View>
         <Switch
           value={onlyVerified}
@@ -376,7 +410,10 @@ export default function EmpleoScreen({ navigation }: any) {
   );
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={styles.scrollContent}
+    >
       <View style={[styles.pageContainer, isDesktop && styles.desktopGrid]}>
         {/* Left Sidebar on Desktop */}
         {isDesktop && renderFiltersSidebar()}

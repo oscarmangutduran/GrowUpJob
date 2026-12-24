@@ -19,6 +19,7 @@ import {
   Star,
   ChevronRight,
 } from 'lucide-react-native';
+import { useTheme } from '../../context/ThemeContext';
 
 const MISSIONS = [
   {
@@ -55,6 +56,7 @@ const LEVELS = [
 export default function InsigniasScreen() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
+  const { colors } = useTheme();
 
   const handleStartMission = (title: string) => {
     Alert.alert(
@@ -64,7 +66,10 @@ export default function InsigniasScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={styles.scrollContent}
+    >
       <View style={styles.pageContainer}>
         {/* Header Row */}
         <View style={[styles.headerRow, isDesktop && styles.headerRowDesktop]}>
@@ -73,18 +78,18 @@ export default function InsigniasScreen() {
               <Award size={12} color="#2563eb" />
               <Text style={styles.eyebrowText}>Acreditación y Reputación Profesional</Text>
             </View>
-            <Text style={[styles.pageTitle, isDesktop && styles.pageTitleDesktop]}>
+            <Text style={[styles.pageTitle, isDesktop && styles.pageTitleDesktop, { color: colors.text }]}>
               Insignias y Verificaciones Técnicas
             </Text>
-            <Text style={styles.pageSubtitle}>
+            <Text style={[styles.pageSubtitle, { color: colors.textMuted }]}>
               Demuestra tus habilidades técnicas y blandas con evaluaciones prácticas objetivas. Los perfiles con
               insignias validadas reciben prioridad por parte de las empresas.
             </Text>
           </View>
 
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={styles.statLabel}>CREDENCIALES VALIDADAS</Text>
-            <Text style={styles.statValue}>
+            <Text style={[styles.statValue, { color: colors.text }]}>
               3 <Text style={styles.statTotal}>/ 6</Text>
             </Text>
           </View>
@@ -133,8 +138,8 @@ export default function InsigniasScreen() {
             {/* Missions Header */}
             <View style={styles.missionsHeaderRow}>
               <View>
-                <Text style={styles.missionsTitle}>Misiones para Aumentar Visibilidad</Text>
-                <Text style={styles.missionsSub}>
+                <Text style={[styles.missionsTitle, { color: colors.text }]}>Misiones para Aumentar Visibilidad</Text>
+                <Text style={[styles.missionsSub, { color: colors.textMuted }]}>
                   Supera pruebas cortas y directas para acreditar habilidades en tu CV
                 </Text>
               </View>
@@ -146,7 +151,14 @@ export default function InsigniasScreen() {
             {/* Missions List */}
             <View style={styles.missionsList}>
               {MISSIONS.map((m) => (
-                <View key={m.id} style={[styles.missionCard, isDesktop && styles.missionCardDesktop]}>
+                <View
+                  key={m.id}
+                  style={[
+                    styles.missionCard,
+                    isDesktop && styles.missionCardDesktop,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                >
                   <View style={{ flex: 1 }}>
                     <View style={styles.missionPillsRow}>
                       <View style={styles.boostPill}>
@@ -171,8 +183,8 @@ export default function InsigniasScreen() {
                       </View>
                     </View>
 
-                    <Text style={styles.missionTitle}>{m.title}</Text>
-                    <Text style={styles.missionDesc}>{m.desc}</Text>
+                    <Text style={[styles.missionTitle, { color: colors.text }]}>{m.title}</Text>
+                    <Text style={[styles.missionDesc, { color: colors.textMuted }]}>{m.desc}</Text>
 
                     <View style={styles.durationRow}>
                       <Clock size={12} color="#94a3b8" />
@@ -200,14 +212,14 @@ export default function InsigniasScreen() {
           {/* Right Column */}
           <View style={isDesktop ? styles.rightColumn : styles.fullColumn}>
             {/* Beneficios de Validación */}
-            <View style={styles.sideCard}>
+            <View style={[styles.sideCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <View style={styles.benefitsHeader}>
                 <View style={styles.zapIconBox}>
                   <Zap size={16} color="#2563eb" />
                 </View>
                 <View>
-                  <Text style={styles.sideCardTitle}>Beneficios de Validación</Text>
-                  <Text style={styles.sideCardSub}>¿Por qué completar insignias?</Text>
+                  <Text style={[styles.sideCardTitle, { color: colors.text }]}>Beneficios de Validación</Text>
+                  <Text style={[styles.sideCardSub, { color: colors.textMuted }]}>¿Por qué completar insignias?</Text>
                 </View>
               </View>
 
@@ -245,8 +257,10 @@ export default function InsigniasScreen() {
             </View>
 
             {/* Escala de Niveles GrowUpJob */}
-            <View style={styles.sideCard}>
-              <Text style={[styles.sideCardTitle, { marginBottom: 14 }]}>Escala de Niveles GrowUpJob</Text>
+            <View style={[styles.sideCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Text style={[styles.sideCardTitle, { marginBottom: 14, color: colors.text }]}>
+                Escala de Niveles GrowUpJob
+              </Text>
               <View style={styles.levelsList}>
                 {LEVELS.map((lvl) => (
                   <View

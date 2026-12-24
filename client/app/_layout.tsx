@@ -4,9 +4,11 @@ import { Slot, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
 
 function RootAuthGate() {
   const { session, loading } = useAuth();
+  const { isDark, colors } = useTheme();
   const segments = useSegments();
   const router = useRouter();
 
@@ -25,22 +27,28 @@ function RootAuthGate() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#ffffff' }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg }}>
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
   }
 
-  return <Slot />;
+  return (
+    <>
+      <Slot />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+    </>
+  );
 }
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <RootAuthGate />
-        <StatusBar style="auto" />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <RootAuthGate />
+        </AuthProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
