@@ -302,22 +302,6 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToRegister }: Lo
               </View>
             </View>
           </View>
-
-          {/* Testimonial Quote */}
-          <View style={styles.testimonialBox}>
-            <Text style={styles.testimonialQuote}>
-              "GrowUpJob es la primera plataforma que une empleo tecnológico con empleo público con un nivel de rigor y claridad excepcional."
-            </Text>
-            <View style={styles.testimonialAuthorRow}>
-              <View style={styles.authorAvatar}>
-                <Text style={styles.authorAvatarLetters}>MC</Text>
-              </View>
-              <View>
-                <Text style={styles.authorName}>Marcos Calvo</Text>
-                <Text style={styles.authorTitle}>Tech Lead & Opositor A1 TIC</Text>
-              </View>
-            </View>
-          </View>
         </View>
 
         {/* Right Column: Clean Authentication Form */}
@@ -427,50 +411,6 @@ const styles = StyleSheet.create({
   metricLabel: {
     fontSize: 12,
     color: '#94a3b8',
-    fontWeight: '500',
-  },
-  testimonialBox: {
-    zIndex: 10,
-    backgroundColor: 'rgba(30, 41, 59, 0.65)',
-    borderWidth: 1,
-    borderColor: 'rgba(51, 65, 85, 0.6)',
-    borderRadius: 16,
-    padding: 20,
-    maxWidth: 520,
-  },
-  testimonialQuote: {
-    fontSize: 13.5,
-    fontStyle: 'italic',
-    color: '#e2e8f0',
-    lineHeight: 21,
-    marginBottom: 14,
-  },
-  testimonialAuthorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  authorAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#2563eb',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  authorAvatarLetters: {
-    color: '#ffffff',
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  authorName: {
-    color: '#ffffff',
-    fontSize: 12.5,
-    fontWeight: '700',
-  },
-  authorTitle: {
-    color: '#94a3b8',
-    fontSize: 11,
     fontWeight: '500',
   },
   rightColumn: {
