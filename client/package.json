@@ -1,7 +1,7 @@
 {
   "name": "client",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
     "@expo/metro-runtime": "^57.0.16",
     "@react-navigation/bottom-tabs": "^7.20.0",
@@ -10,8 +10,11 @@
     "@supabase/supabase-js": "^2.117.2",
     "expo": "~57.0.26",
     "expo-auth-session": "~57.0.13",
+    "expo-constants": "~57.0.25",
     "expo-crypto": "~57.0.3",
     "expo-document-picker": "~57.0.3",
+    "expo-linking": "~57.0.14",
+    "expo-router": "~57.0.32",
     "expo-secure-store": "~57.0.4",
     "expo-status-bar": "~57.0.1",
     "expo-web-browser": "~57.0.3",
