@@ -2,12 +2,15 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
+  TextInput,
   TouchableOpacity,
   ScrollView,
   StyleSheet,
   ActivityIndicator,
   Alert,
   Image,
+  Modal,
+  Pressable,
   useWindowDimensions,
 } from 'react-native';
 import {
@@ -25,6 +28,9 @@ import {
   Video,
   LogOut,
   Camera,
+  Pencil,
+  X,
+  Mail,
 } from 'lucide-react-native';
 import { LinkedinIcon } from '../../components/common/LinkedinIcon';
 import { api } from '../../services/api';
@@ -37,7 +43,8 @@ import { Profile } from '../../types/database.types';
 const MOCK_PROFILE: Profile = {
   id: 'demo-user-id',
   email: 'oscar.mangut@growupjob.com',
-  name: 'Oscar Mangut Durán',
+  name: 'Oscar',
+  last_name: 'Mangut Durán',
   headline: 'Full Stack Engineer & Cloud Architect',
   location: 'Madrid, España · Remoto global',
   anos_experiencia: '8+ años',
@@ -120,18 +127,38 @@ const EXPERIENCES = [
 export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
-  const { avatarUrl, setAvatarUrl } = useAuth();
+  const { avatarUrl, setAvatarUrl, userProfile, updateUserProfile } = useAuth();
 
-  const [profile, setProfile] = useState<Profile>(MOCK_PROFILE);
+  const [profile, setProfile] = useState<Profile>({
+    ...MOCK_PROFILE,
+    name: userProfile.name,
+    last_name: userProfile.last_name,
+    email: userProfile.email,
+    headline: userProfile.headline,
+  });
   const [uploading, setUploading] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [activeAppTab, setActiveAppTab] = useState<'revision' | 'enviadas' | 'entrevistas'>('revision');
+
+  // Edit profile modal state
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [editName, setEditName] = useState(userProfile.name);
+  const [editLastName, setEditLastName] = useState(userProfile.last_name);
+  const [editEmail, setEditEmail] = useState(userProfile.email);
+  const [editHeadline, setEditHeadline] = useState(userProfile.headline);
 
   const fetchProfile = async () => {
     try {
       const data = await api.getProfile();
       if (data) {
         setProfile(data);
+        updateUserProfile({
+          name: data.name || userProfile.name,
+          last_name: data.last_name || '',
+          email: data.email || userProfile.email,
+          headline: data.headline || userProfile.headline,
+        });
         if (data.avatar_url) {
           setAvatarUrl(data.avatar_url);
         }
@@ -144,6 +171,55 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
   useEffect(() => {
     fetchProfile();
   }, []);
+
+  const openEditModal = () => {
+    setEditName(profile.name || '');
+    setEditLastName(profile.last_name || '');
+    setEditEmail(profile.email || '');
+    setEditHeadline(profile.headline || '');
+    setEditModalVisible(true);
+  };
+
+  const handleSaveProfile = async () => {
+    const trimmedName = editName.trim();
+    const trimmedLastName = editLastName.trim();
+    const trimmedEmail = editEmail.trim();
+    const trimmedHeadline = editHeadline.trim();
+
+    if (!trimmedName || !trimmedEmail) {
+      Alert.alert('Campos obligatorios', 'Por favor completa al menos tu nombre y correo electrónico.');
+      return;
+    }
+
+    try {
+      setSavingProfile(true);
+      const updates = {
+        name: trimmedName,
+        last_name: trimmedLastName,
+        email: trimmedEmail,
+        headline: trimmedHeadline,
+        avatar_url: avatarUrl || profile.avatar_url || null,
+      };
+
+      setProfile((prev) => ({ ...prev, ...updates }));
+      updateUserProfile({
+        name: trimmedName,
+        last_name: trimmedLastName,
+        email: trimmedEmail,
+        headline: trimmedHeadline,
+      });
+
+      try {
+        await api.updateProfile(updates);
+      } catch (err) {
+        console.warn('Perfil actualizado localmente (sesión demo):', err);
+      }
+
+      setEditModalVisible(false);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const handlePickAvatar = async () => {
     try {
@@ -184,8 +260,10 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
     if (onLogout) onLogout();
   };
 
-  const initials = (profile.name || 'OM')
+  const fullName = `${profile.name || ''} ${profile.last_name || ''}`.trim() || 'Oscar Mangut Durán';
+  const initials = fullName
     .split(' ')
+    .filter(Boolean)
     .slice(0, 2)
     .map((p) => p[0])
     .join('')
@@ -225,33 +303,29 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
                 <View style={styles.nameRow}>
-                  <Text style={styles.nameText}>{profile.name}</Text>
+                  <Text style={styles.nameText}>{fullName}</Text>
                   <CheckCircle2 size={15} color="#2563eb" />
                 </View>
                 <Text style={styles.headlineText}>{profile.headline}</Text>
                 <View style={styles.locationRow}>
+                  <Mail size={12} color="#94a3b8" />
+                  <Text style={styles.locationText}>{profile.email}</Text>
+                </View>
+                <View style={styles.locationRow}>
                   <MapPin size={12} color="#94a3b8" />
                   <Text style={styles.locationText}>{profile.location}</Text>
                 </View>
-                <View style={styles.photoActionsRow}>
-                  <TouchableOpacity onPress={handlePickAvatar} disabled={uploadingAvatar}>
-                    <Text style={styles.changePhotoText}>
-                      {avatarUrl || profile.avatar_url ? 'Cambiar foto' : 'Añadir foto de perfil'}
-                    </Text>
-                  </TouchableOpacity>
-                  {(avatarUrl || profile.avatar_url) && (
-                    <TouchableOpacity
-                      onPress={() => {
-                        setAvatarUrl(null);
-                        setProfile((prev) => ({ ...prev, avatar_url: null }));
-                      }}
-                    >
-                      <Text style={styles.removePhotoText}>Quitar</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
               </View>
             </View>
+
+            <TouchableOpacity
+              style={styles.editProfileBtn}
+              onPress={openEditModal}
+              activeOpacity={0.85}
+            >
+              <Pencil size={14} color="#2563eb" />
+              <Text style={styles.editProfileBtnText}>Editar perfil</Text>
+            </TouchableOpacity>
 
             <View style={styles.statusPillsRow}>
               <View style={styles.greenPill}>
@@ -538,6 +612,147 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
           </View>
         </View>
       </View>
+
+      {/* Edit Profile Modal */}
+      <Modal
+        visible={editModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setEditModalVisible(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setEditModalVisible(false)}>
+          <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Editar perfil</Text>
+              <TouchableOpacity
+                style={styles.modalCloseBtn}
+                onPress={() => setEditModalVisible(false)}
+              >
+                <X size={18} color="#64748b" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView contentContainerStyle={styles.modalBody}>
+              {/* Photo picker inside modal */}
+              <View style={styles.modalPhotoRow}>
+                <TouchableOpacity
+                  style={styles.avatarTouchable}
+                  onPress={handlePickAvatar}
+                  disabled={uploadingAvatar}
+                >
+                  <View style={styles.avatarBox}>
+                    {uploadingAvatar ? (
+                      <ActivityIndicator size="small" color="#ffffff" />
+                    ) : avatarUrl || profile.avatar_url ? (
+                      <Image
+                        source={{ uri: (avatarUrl || profile.avatar_url) as string }}
+                        style={styles.avatarImage}
+                      />
+                    ) : (
+                      <Text style={styles.avatarText}>{initials}</Text>
+                    )}
+                  </View>
+                  <View style={styles.cameraBadge}>
+                    <Camera size={11} color="#ffffff" />
+                  </View>
+                </TouchableOpacity>
+
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.modalPhotoTitle}>Foto de perfil</Text>
+                  <Text style={styles.modalPhotoSub}>JPG, PNG o WebP. Visible para reclutadores.</Text>
+                  <View style={styles.photoActionsRow}>
+                    <TouchableOpacity onPress={handlePickAvatar} disabled={uploadingAvatar}>
+                      <Text style={styles.changePhotoText}>
+                        {avatarUrl || profile.avatar_url ? 'Cambiar foto' : 'Subir foto'}
+                      </Text>
+                    </TouchableOpacity>
+                    {(avatarUrl || profile.avatar_url) && (
+                      <TouchableOpacity
+                        onPress={() => {
+                          setAvatarUrl(null);
+                          setProfile((prev) => ({ ...prev, avatar_url: null }));
+                        }}
+                      >
+                        <Text style={styles.removePhotoText}>Quitar</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </View>
+              </View>
+
+              {/* Name & Last Name */}
+              <View style={styles.modalRowTwoCols}>
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.fieldLabel}>NOMBRE</Text>
+                  <TextInput
+                    style={styles.fieldInput}
+                    value={editName}
+                    onChangeText={setEditName}
+                    placeholder="Ej. Oscar"
+                    placeholderTextColor="#94a3b8"
+                  />
+                </View>
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.fieldLabel}>APELLIDOS</Text>
+                  <TextInput
+                    style={styles.fieldInput}
+                    value={editLastName}
+                    onChangeText={setEditLastName}
+                    placeholder="Ej. Mangut Durán"
+                    placeholderTextColor="#94a3b8"
+                  />
+                </View>
+              </View>
+
+              {/* Email */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>EMAIL</Text>
+                <TextInput
+                  style={styles.fieldInput}
+                  value={editEmail}
+                  onChangeText={setEditEmail}
+                  placeholder="ejemplo@correo.com"
+                  placeholderTextColor="#94a3b8"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+              </View>
+
+              {/* Perfil profesional */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>PERFIL PROFESIONAL</Text>
+                <TextInput
+                  style={styles.fieldInput}
+                  value={editHeadline}
+                  onChangeText={setEditHeadline}
+                  placeholder="Ej. Full Stack Engineer & Cloud Architect"
+                  placeholderTextColor="#94a3b8"
+                />
+              </View>
+            </ScrollView>
+
+            <View style={styles.modalFooter}>
+              <TouchableOpacity
+                style={styles.modalCancelBtn}
+                onPress={() => setEditModalVisible(false)}
+              >
+                <Text style={styles.modalCancelText}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.modalSaveBtn}
+                onPress={handleSaveProfile}
+                disabled={savingProfile}
+              >
+                {savingProfile ? (
+                  <ActivityIndicator size="small" color="#ffffff" />
+                ) : (
+                  <Text style={styles.modalSaveText}>Guardar cambios</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </ScrollView>
   );
 }
@@ -633,6 +848,145 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '600',
     color: '#94a3b8',
+  },
+  editProfileBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#bfdbfe',
+    borderRadius: 10,
+    paddingVertical: 9,
+    marginBottom: 14,
+  },
+  editProfileBtnText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#2563eb',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    width: '100%',
+    maxWidth: 500,
+    maxHeight: '88%',
+    overflow: 'hidden',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 22,
+    paddingVertical: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f1f5f9',
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#0f172a',
+  },
+  modalCloseBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: '#f8fafc',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalBody: {
+    padding: 22,
+    gap: 16,
+  },
+  modalPhotoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 12,
+    padding: 14,
+  },
+  modalPhotoTitle: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  modalPhotoSub: {
+    fontSize: 11.5,
+    color: '#64748b',
+    marginTop: 2,
+  },
+  modalRowTwoCols: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  fieldGroup: {
+    flex: 1,
+    gap: 6,
+  },
+  fieldLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#475569',
+    letterSpacing: 0.4,
+  },
+  fieldInput: {
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 42,
+    fontSize: 13.5,
+    color: '#0f172a',
+  },
+  modalFooter: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+    paddingHorizontal: 22,
+    paddingVertical: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+  },
+  modalCancelBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    backgroundColor: '#ffffff',
+  },
+  modalCancelText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  modalSaveBtn: {
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 9,
+    backgroundColor: '#2563eb',
+    minWidth: 130,
+    alignItems: 'center',
+  },
+  modalSaveText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#ffffff',
   },
   avatarText: {
     color: '#ffffff',

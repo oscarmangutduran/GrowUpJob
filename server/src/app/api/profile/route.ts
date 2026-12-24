@@ -61,7 +61,9 @@ export async function PATCH(request: NextRequest) {
     const allowedFields = [
       'name',
       'last_name',
+      'email',
       'headline',
+      'avatar_url',
       'phone',
       'location',
       'anos_experiencia',

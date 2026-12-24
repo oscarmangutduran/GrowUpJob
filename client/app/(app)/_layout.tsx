@@ -28,14 +28,26 @@ export default function AppGroupLayout() {
   const isDesktop = width >= 1024;
   const pathname = usePathname();
   const router = useRouter();
-  const { avatarUrl } = useAuth();
+  const { avatarUrl, userProfile } = useAuth();
 
   if (isDesktop) {
     const activeTab = pathnameToTab(pathname);
+    const fullName = `${userProfile.name} ${userProfile.last_name}`.trim() || 'Oscar Mangut Durán';
+    const initials = fullName
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase();
+
     return (
       <View style={{ flex: 1, backgroundColor: '#f8fafc' }}>
         <DesktopTopNav
           activeTab={activeTab}
+          userName={fullName}
+          userRole={userProfile.headline || 'Cloud Architect'}
+          userInitials={initials || 'OM'}
           avatarUrl={avatarUrl}
           onSelectTab={(tab) => router.push(TAB_TO_PATH[tab] as any)}
         />
