@@ -4,79 +4,159 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  FlatList,
+  ScrollView,
   StyleSheet,
   ActivityIndicator,
-  RefreshControl,
   Linking,
+  useWindowDimensions,
 } from 'react-native';
-import { Search, Landmark, Calendar, Users, ExternalLink, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react-native';
+import {
+  Search,
+  Users,
+  GraduationCap,
+  Info,
+  ArrowUpRight,
+  Bookmark,
+  AlertCircle,
+  Clock,
+  CheckCircle2,
+} from 'lucide-react-native';
 import { api } from '../../services/api';
 import { PublicJob } from '../../types/database.types';
 
-const MOCK_PUBLIC_JOBS: PublicJob[] = [
+interface DesktopPublicJob extends PublicJob {
+  grupo?: string;
+  statusBanner?: string;
+  statusTone?: 'red' | 'green' | 'blue' | 'slate';
+  turno?: string;
+  titulacion?: string;
+  regimen?: string;
+  ctaLabel?: string;
+  scopeTag?: string;
+}
+
+const MOCK_PUBLIC_JOBS: DesktopPublicJob[] = [
   {
-    id: '1',
-    titulo: 'Técnicos Superiores de Sistemas y Tecnologías (TIC A1)',
-    organismo: 'Ministerio para la Transformación Digital',
-    ambito: 'Estatal',
+    id: 'p1',
+    titulo: 'Técnico/a de Gestión de Sistemas e Informática (TIC)',
+    organismo: 'Administración General del Estado (AGE) · Ministerio para la Transformación Digital',
+    ambito: 'Estado (AGE)',
     tipo: 'Oposición Libre',
-    plazas: 120,
-    plazo: 'Hasta el 15 Octubre 2026',
+    plazas: 450,
+    plazo: 'Cierre de plazo inminente (24h)',
     estado: 'Abierta',
     publicado: 'BOE 01/09/2026',
-    badge: '120 Plazas',
+    grupo: 'Grupo A2',
+    statusBanner: 'Cierre de plazo inminente (24h)',
+    statusTone: 'red',
+    turno: 'Turno Libre',
+    titulacion: 'Grado / Diplomatura / Ingeniería Técni...',
+    regimen: 'Funcionario de Carrera · Oposición libre',
+    ctaLabel: 'Ver bases en BOE',
     link: 'https://www.boe.es',
-    descripcion: 'Convocatoria para el cuerpo superior de sistemas del estado.',
-    requisitos: ['Grado o Máster Universitario', 'Nacionalidad española o UE'],
   },
   {
-    id: '2',
-    titulo: 'Gestión de Sistemas e Informática (TIC A2)',
-    organismo: 'Secretaría General de Administración Digital',
-    ambito: 'Estatal',
+    id: 'p2',
+    titulo: 'Cuerpo Administrativo de la Seguridad Social',
+    organismo: 'Instituto Nacional de la Seguridad Social (INSS) · Ministerio de Inclusión',
+    ambito: 'Estado (AGE)',
     tipo: 'Oposición Libre',
-    plazas: 250,
-    plazo: 'Hasta el 28 Octubre 2026',
+    plazas: 1200,
+    plazo: 'Plazo abierto (34 días restantes)',
     estado: 'Abierta',
     publicado: 'BOE 05/09/2026',
-    badge: '250 Plazas',
+    grupo: 'Grupo C1',
+    statusBanner: 'Plazo abierto (34 días restantes)',
+    statusTone: 'green',
+    turno: 'Turno Libre',
+    titulacion: 'Bachillerato o Técnico Superior',
+    regimen: 'Oposición libre nacional',
+    ctaLabel: 'Consultar convocatoria oficial',
     link: 'https://www.boe.es',
-    descripcion: 'Puestos de análisis, gestión de bases de datos y desarrollo en AGE.',
-    requisitos: ['Grado o Diplomatura'],
   },
   {
-    id: '3',
-    titulo: 'Técnico Especialista de Comunicaciones (C1)',
-    organismo: 'Ministerio del Interior',
-    ambito: 'Estatal',
+    id: 'p3',
+    titulo: 'Enfermero/a del Servicio Autonómico de Salud',
+    organismo: 'Servicios Sanitarios Regionales · Conselleria de Sanitat',
+    ambito: 'Sanitario',
     tipo: 'Concurso-Oposición',
-    plazas: 80,
-    plazo: 'Hasta el 5 Noviembre 2026',
-    estado: 'Publicada',
-    publicado: 'BOE 12/09/2026',
-    badge: '80 Plazas',
+    plazas: 850,
+    plazo: 'Listas provisionales de admitidos',
+    estado: 'Baremación',
+    publicado: 'DOGV 10/09/2026',
+    grupo: 'Grupo A2',
+    scopeTag: 'SANITARIO',
+    statusBanner: 'Listas provisionales de admitidos',
+    statusTone: 'blue',
+    turno: '850 plazas',
+    titulacion: 'Grado en Enfermería',
+    regimen: 'Concurso-Oposición · Estatutarios fijos',
+    ctaLabel: 'Consultar listas y alegaciones',
     link: 'https://www.boe.es',
-    descripcion: 'Operación de redes de emergencia y radioenlaces.',
-    requisitos: ['Bachillerato o FP Superior'],
+  },
+  {
+    id: 'p4',
+    titulo: 'Arquitecto/a Municipal & Urbanismo',
+    organismo: 'Ayuntamiento de Valencia · Concejalía de Desarrollo Urbano',
+    ambito: 'Local',
+    tipo: 'Oposición Libre',
+    plazas: 12,
+    plazo: 'Oferta de empleo público aprobada (OEP)',
+    estado: 'Publicada',
+    publicado: 'BOP 12/09/2026',
+    grupo: 'Grupo A1',
+    scopeTag: 'LOCAL',
+    statusBanner: 'Oferta de empleo público aprobada (OEP)',
+    statusTone: 'slate',
+    turno: 'Turno Libre',
+    titulacion: 'Grado o Máster en Arquitectura',
+    regimen: 'Turno libre · Funcionario de carrera',
+    ctaLabel: 'Activar aviso de publicación',
+    link: 'https://www.boe.es',
   },
 ];
 
-const AMBITO_PILLS = ['Todos', 'Estatal', 'Autonómico', 'Local'];
+const AMBITO_PILLS = ['Todos', 'Estado (AGE)', 'Comunidades', 'Local', 'Sanitario', 'Docente'];
+
+function getBannerColors(tone?: 'red' | 'green' | 'blue' | 'slate') {
+  switch (tone) {
+    case 'red':
+      return { bg: '#fef2f2', text: '#dc2626', groupBg: '#eff6ff', groupText: '#2563eb' };
+    case 'green':
+      return { bg: '#ecfdf5', text: '#059669', groupBg: '#fef3c7', groupText: '#d97706' };
+    case 'blue':
+      return { bg: '#eff6ff', text: '#2563eb', groupBg: '#d1fae5', groupText: '#059669' };
+    default:
+      return { bg: '#f8fafc', text: '#475569', groupBg: '#f3e8ff', groupText: '#7c3aed' };
+  }
+}
 
 export default function EmpleoPublicoScreen() {
-  const [convocatorias, setConvocatorias] = useState<PublicJob[]>(MOCK_PUBLIC_JOBS);
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 1024;
+
+  const [convocatorias, setConvocatorias] = useState<DesktopPublicJob[]>(MOCK_PUBLIC_JOBS);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedAmbito, setSelectedAmbito] = useState('Todos');
+  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
 
   const fetchPublicJobs = async () => {
     try {
       setLoading(true);
       const data = await api.getPublicJobs();
-
       if (data && data.length > 0) {
-        setConvocatorias(data);
+        const mapped: DesktopPublicJob[] = data.map((item, idx) => ({
+          ...item,
+          grupo: item.titulo.includes('A1') ? 'Grupo A1' : item.titulo.includes('C1') ? 'Grupo C1' : 'Grupo A2',
+          statusBanner: item.plazo,
+          statusTone: idx === 0 ? 'red' : idx === 1 ? 'green' : idx === 2 ? 'blue' : 'slate',
+          turno: item.tipo,
+          titulacion: item.requisitos?.[0] || 'Titulación oficial requerida',
+          regimen: `${item.tipo} · ${item.publicado}`,
+          ctaLabel: idx === 0 ? 'Ver bases en BOE' : 'Consultar convocatoria oficial',
+        }));
+        setConvocatorias(mapped);
       }
     } catch (e) {
       console.warn('Fallback a datos mock de empleo público:', e);
@@ -89,106 +169,178 @@ export default function EmpleoPublicoScreen() {
     fetchPublicJobs();
   }, []);
 
-  const filteredConvocatorias = convocatorias.filter(item => {
+  const filteredConvocatorias = convocatorias.filter((item) => {
     const matchesSearch =
       !search ||
       item.titulo.toLowerCase().includes(search.toLowerCase()) ||
       item.organismo.toLowerCase().includes(search.toLowerCase());
 
     const matchesAmbito =
-      selectedAmbito === 'Todos' || item.ambito === selectedAmbito;
+      selectedAmbito === 'Todos' ||
+      item.ambito.toLowerCase().includes(selectedAmbito.split(' ')[0].toLowerCase()) ||
+      (selectedAmbito === 'Estado (AGE)' && item.ambito === 'Estatal');
 
     return matchesSearch && matchesAmbito;
   });
 
-  const renderItem = ({ item }: { item: PublicJob }) => (
-    <View style={styles.card}>
-      <View style={styles.cardTopRow}>
-        <View style={styles.badgePlazas}>
-          <Users size={12} color="#1e40af" />
-          <Text style={styles.badgePlazasText}>{item.plazas} Plazas</Text>
-        </View>
-        <View style={[styles.statusBadge, item.estado === 'Abierta' ? styles.statusOpen : styles.statusPublished]}>
-          <Text style={[styles.statusText, item.estado === 'Abierta' ? styles.statusOpenText : styles.statusPublishedText]}>
-            {item.estado}
-          </Text>
-        </View>
-      </View>
-
-      <Text style={styles.cardTitle}>{item.titulo}</Text>
-      <Text style={styles.organismoText}>{item.organismo}</Text>
-
-      <View style={styles.metaRow}>
-        <View style={styles.metaItem}>
-          <Calendar size={13} color="#64748b" />
-          <Text style={styles.metaText}>{item.plazo}</Text>
-        </View>
-        <Text style={styles.boeText}>{item.publicado}</Text>
-      </View>
-
-      <View style={styles.cardFooter}>
-        <Text style={styles.tipoText}>{item.tipo} · {item.ambito}</Text>
-        <TouchableOpacity
-          style={styles.boeButton}
-          onPress={() => Linking.openURL(item.link || 'https://www.boe.es')}
-        >
-          <Text style={styles.boeButtonText}>Consultar BOE</Text>
-          <ExternalLink size={13} color="#2563eb" />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
+  const totalPlazas = filteredConvocatorias.reduce((acc, item) => acc + (item.plazas || 0), 0);
 
   return (
-    <View style={styles.container}>
-      {/* Header Info */}
-      <View style={styles.headerInfo}>
-        <View style={styles.officialPill}>
-          <ShieldCheck size={14} color="#059669" />
-          <Text style={styles.officialPillText}>Boletín Oficial del Estado (BOE)</Text>
-        </View>
-        <Text style={styles.headerTitle}>Convocatorias Oficiales</Text>
-        <Text style={styles.headerSubtitle}>
-          Plazas activas de la Administración Pública, requisitos y plazos de inscripción.
-        </Text>
-      </View>
-
-      {/* Search Input */}
-      <View style={styles.searchContainer}>
-        <Search size={18} color="#94a3b8" />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Buscar oposición, organismo o especialidad..."
-          placeholderTextColor="#94a3b8"
-          value={search}
-          onChangeText={setSearch}
-        />
-      </View>
-
-      {/* Ámbito Chips */}
-      <View style={styles.chipsRow}>
-        {AMBITO_PILLS.map(ambito => (
-          <TouchableOpacity
-            key={ambito}
-            onPress={() => setSelectedAmbito(ambito)}
-            style={[styles.chip, selectedAmbito === ambito && styles.activeChip]}
-          >
-            <Text style={[styles.chipText, selectedAmbito === ambito && styles.activeChipText]}>
-              {ambito}
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+      <View style={styles.pageContainer}>
+        {/* Top Page Header */}
+        <View style={[styles.headerRow, isDesktop && styles.headerRowDesktop]}>
+          <View style={{ flex: 1 }}>
+            <View style={styles.eyebrowPill}>
+              <Text style={styles.eyebrowText}>BOLETÍN OFICIAL DEL ESTADO & CCAA</Text>
+            </View>
+            <Text style={[styles.pageTitle, isDesktop && styles.pageTitleDesktop]}>
+              Portal Oficial de Oposiciones & Empleo Público
             </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+            <Text style={styles.pageSubtitle}>
+              Convocatorias verificadas de la Administración General del Estado, CCAA y Entidades Locales.
+            </Text>
+          </View>
 
-      {/* List */}
-      <FlatList
-        data={filteredConvocatorias}
-        keyExtractor={item => item.id}
-        renderItem={renderItem}
-        contentContainerStyle={styles.listContent}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchPublicJobs} />}
-      />
-    </View>
+          <View style={styles.statsRow}>
+            <View style={styles.statCard}>
+              <Text style={styles.statValue}>{totalPlazas}</Text>
+              <Text style={styles.statLabel}>PLAZAS EN PLAZO</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Text style={[styles.statValue, { color: '#2563eb' }]}>{filteredConvocatorias.length}</Text>
+              <Text style={styles.statLabel}>CONVOCATORIAS</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Search & Filter Box */}
+        <View style={styles.filterCard}>
+          <View style={styles.searchBox}>
+            <Search size={16} color="#94a3b8" />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Buscar por titulación, cuerpo, código BOE o localidad..."
+              placeholderTextColor="#94a3b8"
+              value={search}
+              onChangeText={setSearch}
+            />
+          </View>
+
+          <View style={styles.pillsRow}>
+            <Text style={styles.pillsPrefix}>Ámbito:</Text>
+            {AMBITO_PILLS.map((pill) => {
+              const active = selectedAmbito === pill;
+              return (
+                <TouchableOpacity
+                  key={pill}
+                  style={[styles.pill, active && styles.pillActive]}
+                  onPress={() => setSelectedAmbito(pill)}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.pillText, active && styles.pillTextActive]}>{pill}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Cards Grid */}
+        {loading ? (
+          <ActivityIndicator size="large" color="#2563eb" style={{ marginTop: 40 }} />
+        ) : (
+          <View style={[styles.cardsGrid, isDesktop && styles.cardsGridDesktop]}>
+            {filteredConvocatorias.map((item) => {
+              const banner = getBannerColors(item.statusTone);
+              const isSaved = !!savedIds[item.id];
+              return (
+                <View key={item.id} style={[styles.card, isDesktop && styles.cardDesktop]}>
+                  {/* Top Status Banner */}
+                  <View style={[styles.cardTopBanner, { backgroundColor: banner.bg }]}>
+                    <View style={styles.bannerLeft}>
+                      {item.statusTone === 'red' && <AlertCircle size={14} color={banner.text} />}
+                      {item.statusTone === 'green' && <Clock size={14} color={banner.text} />}
+                      {item.statusTone === 'blue' && <CheckCircle2 size={14} color={banner.text} />}
+                      <Text style={[styles.bannerText, { color: banner.text }]}>
+                        {item.statusBanner || item.plazo}
+                      </Text>
+                    </View>
+
+                    <View style={styles.bannerRight}>
+                      {item.scopeTag && <Text style={styles.scopeTagText}>{item.scopeTag}</Text>}
+                      <View style={[styles.groupBadge, { backgroundColor: banner.groupBg }]}>
+                        <Text style={[styles.groupBadgeText, { color: banner.groupText }]}>
+                          {item.grupo || 'Grupo A2'}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Body */}
+                  <View style={styles.cardBody}>
+                    <Text style={styles.cardTitle}>{item.titulo}</Text>
+                    <Text style={styles.cardOrganismo}>{item.organismo}</Text>
+
+                    <View style={styles.infoBoxesRow}>
+                      <View style={styles.infoBox}>
+                        <Users size={15} color="#2563eb" />
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.infoBoxTitle}>{item.plazas} Plazas</Text>
+                          <Text style={styles.infoBoxSub}>{item.turno || item.tipo}</Text>
+                        </View>
+                      </View>
+
+                      <View style={styles.infoBox}>
+                        <GraduationCap size={15} color="#7c3aed" />
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.infoBoxTitle} numberOfLines={1}>
+                            {item.titulacion || item.requisitos?.[0] || 'Grado Universitario'}
+                          </Text>
+                          <Text style={styles.infoBoxSub}>Titulación mínima</Text>
+                        </View>
+                      </View>
+                    </View>
+
+                    <View style={styles.regimenRow}>
+                      <Info size={13} color="#94a3b8" />
+                      <Text style={styles.regimenText}>
+                        Régimen: {item.regimen || `${item.tipo} · ${item.publicado}`}
+                      </Text>
+                    </View>
+
+                    {/* Footer CTA */}
+                    <View style={styles.cardFooter}>
+                      <TouchableOpacity
+                        style={styles.ctaBtn}
+                        onPress={() => Linking.openURL(item.link || 'https://www.boe.es')}
+                        activeOpacity={0.85}
+                      >
+                        <Text style={styles.ctaBtnText}>
+                          {item.ctaLabel || 'Ver bases en BOE'}
+                        </Text>
+                        <ArrowUpRight size={14} color="#ffffff" />
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={styles.bookmarkSquare}
+                        onPress={() => setSavedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
+                        activeOpacity={0.75}
+                      >
+                        <Bookmark
+                          size={16}
+                          color={isSaved ? '#2563eb' : '#64748b'}
+                          fill={isSaved ? '#2563eb' : 'transparent'}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </View>
+    </ScrollView>
   );
 }
 
@@ -197,196 +349,269 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f8fafc',
   },
-  headerInfo: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 8,
+  scrollContent: {
+    paddingVertical: 28,
+    paddingHorizontal: 24,
+    paddingBottom: 56,
   },
-  officialPill: {
+  pageContainer: {
+    maxWidth: 1200,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  headerRow: {
+    gap: 16,
+    marginBottom: 24,
+  },
+  headerRowDesktop: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ecfdf5',
+    justifyContent: 'space-between',
+  },
+  eyebrowPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#eff6ff',
     borderWidth: 1,
-    borderColor: '#a7f3d0',
-    borderRadius: 20,
+    borderColor: '#dbeafe',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    alignSelf: 'flex-start',
-    marginBottom: 8,
-    gap: 6,
+    borderRadius: 6,
+    marginBottom: 10,
   },
-  officialPillText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#047857',
+  eyebrowText: {
+    fontSize: 10.5,
+    fontWeight: '800',
+    color: '#2563eb',
+    letterSpacing: 0.5,
   },
-  headerTitle: {
+  pageTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#0f172a',
+    marginBottom: 6,
+  },
+  pageTitleDesktop: {
+    fontSize: 28,
+  },
+  pageSubtitle: {
+    fontSize: 14,
+    color: '#64748b',
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  statCard: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 22,
+    alignItems: 'center',
+    minWidth: 132,
+  },
+  statValue: {
     fontSize: 22,
     fontWeight: '800',
     color: '#0f172a',
-    letterSpacing: -0.5,
   },
-  headerSubtitle: {
-    fontSize: 12,
+  statLabel: {
+    fontSize: 10,
+    fontWeight: '700',
     color: '#64748b',
-    marginTop: 2,
+    marginTop: 3,
+    letterSpacing: 0.4,
   },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  filterCard: {
     backgroundColor: '#ffffff',
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: '#e2e8f0',
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    padding: 18,
+    marginBottom: 24,
+    gap: 14,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 10,
+    paddingHorizontal: 14,
     height: 44,
-    marginHorizontal: 16,
-    marginVertical: 10,
-    gap: 8,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 13.5,
     color: '#0f172a',
   },
-  chipsRow: {
+  pillsRow: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingBottom: 10,
+    alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 8,
   },
-  chip: {
-    paddingHorizontal: 12,
+  pillsPrefix: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#64748b',
+    marginRight: 4,
+  },
+  pill: {
+    paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: '#ffffff',
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderRadius: 20,
+    backgroundColor: '#f1f5f9',
   },
-  activeChip: {
+  pillActive: {
     backgroundColor: '#0f172a',
-    borderColor: '#0f172a',
   },
-  chipText: {
-    fontSize: 11,
+  pillText: {
+    fontSize: 12.5,
     fontWeight: '600',
     color: '#475569',
   },
-  activeChipText: {
+  pillTextActive: {
     color: '#ffffff',
   },
-  listContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 24,
-    gap: 12,
+  cardsGrid: {
+    gap: 20,
+  },
+  cardsGridDesktop: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   card: {
     backgroundColor: '#ffffff',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#e2e8f0',
-    padding: 16,
+    overflow: 'hidden',
+    width: '100%',
   },
-  cardTopRow: {
+  cardDesktop: {
+    width: '49%',
+  },
+  cardTopBanner: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f1f5f9',
   },
-  badgePlazas: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#eff6ff',
-    borderWidth: 1,
-    borderColor: '#bfdbfe',
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    gap: 4,
-  },
-  badgePlazasText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#1d4ed8',
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  statusOpen: {
-    backgroundColor: '#ecfdf5',
-  },
-  statusPublished: {
-    backgroundColor: '#eff6ff',
-  },
-  statusText: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  statusOpenText: {
-    color: '#047857',
-  },
-  statusPublishedText: {
-    color: '#1d4ed8',
-  },
-  cardTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#0f172a',
-    lineHeight: 20,
-    marginBottom: 4,
-  },
-  organismoText: {
-    fontSize: 12,
-    color: '#475569',
-    fontWeight: '500',
-    marginBottom: 12,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#f8fafc',
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 12,
-  },
-  metaItem: {
+  bannerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  metaText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#334155',
+  bannerText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
-  boeText: {
+  bannerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  scopeTagText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#64748b',
+    letterSpacing: 0.4,
+  },
+  groupBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  groupBadgeText: {
     fontSize: 11,
-    color: '#94a3b8',
+    fontWeight: '800',
+  },
+  cardBody: {
+    padding: 20,
+  },
+  cardTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#0f172a',
+    marginBottom: 4,
+  },
+  cardOrganismo: {
+    fontSize: 12.5,
+    color: '#64748b',
+    marginBottom: 16,
+  },
+  infoBoxesRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 14,
+  },
+  infoBox: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
+    borderRadius: 10,
+    padding: 12,
+  },
+  infoBoxTitle: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  infoBoxSub: {
+    fontSize: 11,
+    color: '#64748b',
+    marginTop: 2,
+  },
+  regimenRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 18,
+  },
+  regimenText: {
+    fontSize: 12,
+    color: '#64748b',
   },
   cardFooter: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
-    paddingTop: 10,
+    gap: 10,
   },
-  tipoText: {
-    fontSize: 11,
-    color: '#64748b',
-    fontWeight: '500',
-  },
-  boeButton: {
+  ctaBtn: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#0f172a',
+    paddingVertical: 12,
+    borderRadius: 10,
   },
-  boeButtonText: {
-    fontSize: 12,
+  ctaBtnText: {
+    color: '#ffffff',
+    fontSize: 13,
     fontWeight: '700',
-    color: '#2563eb',
+  },
+  bookmarkSquare: {
+    width: 42,
+    height: 42,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ffffff',
   },
 });

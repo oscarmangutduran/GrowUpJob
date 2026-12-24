@@ -4,12 +4,27 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  FlatList,
+  ScrollView,
   StyleSheet,
   ActivityIndicator,
-  RefreshControl,
+  Alert,
+  Switch,
+  useWindowDimensions,
 } from 'react-native';
-import { Search, SlidersHorizontal, Sparkles, ArrowRight, Bookmark, CheckCircle2, MapPin } from 'lucide-react-native';
+import {
+  Search,
+  MapPin,
+  Clock,
+  CheckCircle2,
+  Bookmark,
+  Sparkles,
+  ArrowRight,
+  ArrowUpRight,
+  Filter,
+  Check,
+  Laptop,
+  Banknote,
+} from 'lucide-react-native';
 import { api } from '../../services/api';
 import { JobListing } from '../../types/database.types';
 
@@ -20,6 +35,7 @@ const MOCK_JOBS: JobListing[] = [
     company: 'DevPulse Tech',
     location: '100% Remoto',
     salary: '48K – 60K €',
+    salary_min: 48000,
     modality: '100% Remoto',
     jornada: 'Completa',
     posted_at: 'Hace 2 horas',
@@ -27,6 +43,7 @@ const MOCK_JOBS: JobListing[] = [
     logo_initial: 'D',
     tags: ['React', 'Node.js', 'TypeScript', 'AWS'],
     verified: true,
+    badge: 'Verificada',
     fast_apply: true,
   },
   {
@@ -35,14 +52,16 @@ const MOCK_JOBS: JobListing[] = [
     company: 'FinNova Bank',
     location: 'Híbrido Madrid',
     salary: '42K – 52K €',
+    salary_min: 42000,
     modality: 'Híbrido',
     jornada: 'Completa',
     posted_at: 'Hace 5 horas',
-    logo_color: '#059669',
+    logo_color: '#10b981',
     logo_initial: 'F',
     tags: ['Figma', 'Design Systems', 'Mobile Apps'],
     verified: false,
     badge: 'Destacada',
+    fast_apply: false,
   },
   {
     id: '3',
@@ -50,6 +69,7 @@ const MOCK_JOBS: JobListing[] = [
     company: 'Logistics Hub',
     location: 'Presencial Valencia',
     salary: '35K – 40K €',
+    salary_min: 35000,
     modality: 'Presencial',
     jornada: 'Completa',
     posted_at: 'Ayer',
@@ -57,22 +77,68 @@ const MOCK_JOBS: JobListing[] = [
     logo_initial: 'L',
     tags: ['Python', 'SQL', 'PowerBI'],
     verified: false,
+    badge: null,
+    fast_apply: false,
+  },
+  {
+    id: '4',
+    title: 'Growth Marketing Lead',
+    company: 'SaaS Scale',
+    location: '100% Remoto',
+    salary: '40K – 50K €',
+    salary_min: 40000,
+    modality: '100% Remoto',
+    jornada: 'Completa',
+    posted_at: 'Hace 1 día',
+    logo_color: '#d97706',
+    logo_initial: 'S',
+    tags: ['B2B SaaS', 'Paid Media', 'HubSpot'],
+    verified: true,
+    badge: 'Verificada',
+    fast_apply: true,
   },
 ];
 
-const FILTER_PILLS = ['Todo', '100% Remoto', 'Híbrido', 'Presencial', 'Verificadas'];
+const MODALITIES = ['Cualquiera', '100% Remoto', 'Híbrido', 'Presencial'];
+const SALARY_RANGES = [
+  { label: 'Cualquier salario', min: 0 },
+  { label: '> 30.000€', min: 30000 },
+  { label: '> 40.000€', min: 40000 },
+  { label: '> 50.000€', min: 50000 },
+  { label: '> 60.000€', min: 60000 },
+];
+const JORNADAS = ['Cualquiera', 'Completa', 'Parcial'];
+
+function getLogoPalette(initial: string) {
+  switch (initial) {
+    case 'D':
+      return { bg: '#dbeafe', text: '#2563eb' };
+    case 'F':
+      return { bg: '#d1fae5', text: '#059669' };
+    case 'L':
+      return { bg: '#e0e7ff', text: '#4338ca' };
+    default:
+      return { bg: '#fef3c7', text: '#d97706' };
+  }
+}
 
 export default function EmpleoScreen({ navigation }: any) {
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 1024;
+
   const [jobs, setJobs] = useState<JobListing[]>(MOCK_JOBS);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
-  const [activeFilter, setActiveFilter] = useState('Todo');
+  const [modality, setModality] = useState('Cualquiera');
+  const [minSalary, setMinSalary] = useState(0);
+  const [jornada, setJornada] = useState('Cualquiera');
+  const [onlyVerified, setOnlyVerified] = useState(false);
+  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
 
   const fetchJobs = async () => {
     try {
       setLoading(true);
       const data = await api.getJobs();
-
       if (data && data.length > 0) {
         setJobs(data);
       }
@@ -87,136 +153,322 @@ export default function EmpleoScreen({ navigation }: any) {
     fetchJobs();
   }, []);
 
-  const filteredJobs = jobs.filter(job => {
+  const toggleSave = (id: string) => {
+    setSavedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const filteredJobs = jobs.filter((job) => {
     const matchesSearch =
       !search ||
       job.title.toLowerCase().includes(search.toLowerCase()) ||
       job.company.toLowerCase().includes(search.toLowerCase()) ||
-      job.tags.some(t => t.toLowerCase().includes(search.toLowerCase()));
+      job.tags.some((t) => t.toLowerCase().includes(search.toLowerCase()));
 
-    const matchesPill =
-      activeFilter === 'Todo' ||
-      (activeFilter === '100% Remoto' && job.modality === '100% Remoto') ||
-      (activeFilter === 'Híbrido' && job.modality === 'Híbrido') ||
-      (activeFilter === 'Presencial' && job.modality === 'Presencial') ||
-      (activeFilter === 'Verificadas' && job.verified);
+    const matchesModality = modality === 'Cualquiera' || job.modality === modality;
+    const matchesSalary = !minSalary || (job.salary_min || 0) >= minSalary;
+    const matchesJornada = jornada === 'Cualquiera' || job.jornada === jornada;
+    const matchesVerified = !onlyVerified || Boolean(job.verified);
 
-    return matchesSearch && matchesPill;
+    return matchesSearch && matchesModality && matchesSalary && matchesJornada && matchesVerified;
   });
 
-  const renderJobCard = ({ item }: { item: JobListing }) => (
-    <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <View style={[styles.avatar, { backgroundColor: item.logo_color || '#2563eb' }]}>
-          <Text style={styles.avatarText}>{item.logo_initial || item.company[0]}</Text>
-        </View>
-        <View style={styles.companyInfo}>
-          <View style={styles.companyRow}>
-            <Text style={styles.companyName}>{item.company}</Text>
-            {item.verified && (
-              <View style={styles.verifiedBadge}>
-                <CheckCircle2 size={12} color="#2563eb" />
-                <Text style={styles.verifiedText}>Verificada</Text>
-              </View>
-            )}
+  const renderJobCard = (item: JobListing) => {
+    const palette = getLogoPalette(item.logo_initial);
+    const isSaved = !!savedIds[item.id];
+    const isDestacada = item.badge === 'Destacada';
+
+    return (
+      <View key={item.id} style={styles.card}>
+        <View style={styles.cardTopRow}>
+          <View style={[styles.logoBox, { backgroundColor: palette.bg }]}>
+            <Text style={[styles.logoText, { color: palette.text }]}>{item.logo_initial}</Text>
           </View>
-          <Text style={styles.jobTitle}>{item.title}</Text>
-        </View>
-        <TouchableOpacity style={styles.bookmarkButton}>
-          <Bookmark size={18} color="#94a3b8" />
-        </TouchableOpacity>
-      </View>
 
-      {/* Salary & Modality Chips */}
-      <View style={styles.metaRow}>
-        <View style={styles.salaryChip}>
-          <Text style={styles.salaryText}>{item.salary}</Text>
-        </View>
-        <View style={styles.modalityChip}>
-          <MapPin size={12} color="#64748b" />
-          <Text style={styles.modalityText}>{item.location}</Text>
-        </View>
-        <Text style={styles.jornadaText}>· {item.jornada}</Text>
-      </View>
-
-      {/* Tech Tags */}
-      <View style={styles.tagsContainer}>
-        {item.tags.map((tag, idx) => (
-          <View key={idx} style={styles.tag}>
-            <Text style={styles.tagText}>{tag}</Text>
+          <View style={styles.cardTitleBlock}>
+            <View style={styles.companyRow}>
+              <Text style={styles.companyText}>{item.company}</Text>
+              {item.badge && (
+                <View
+                  style={[
+                    styles.statusBadge,
+                    isDestacada ? styles.destacadaBadge : styles.verifiedBadge,
+                  ]}
+                >
+                  {!isDestacada && <CheckCircle2 size={11} color="#2563eb" />}
+                  <Text
+                    style={[
+                      styles.statusBadgeText,
+                      isDestacada ? styles.destacadaBadgeText : styles.verifiedBadgeText,
+                    ]}
+                  >
+                    {item.badge}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <Text style={styles.jobTitle}>{item.title}</Text>
           </View>
-        ))}
+
+          <TouchableOpacity
+            style={styles.bookmarkBtn}
+            onPress={() => toggleSave(item.id)}
+            activeOpacity={0.7}
+          >
+            <Bookmark
+              size={18}
+              color={isSaved ? '#2563eb' : '#94a3b8'}
+              fill={isSaved ? '#2563eb' : 'transparent'}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.metaRow}>
+          <View style={styles.salaryBadge}>
+            <Banknote size={13} color="#047857" />
+            <Text style={styles.salaryText}>{item.salary}</Text>
+          </View>
+          <View style={styles.metaItem}>
+            <MapPin size={13} color="#94a3b8" />
+            <Text style={styles.metaText}>{item.location}</Text>
+          </View>
+          <View style={styles.metaItem}>
+            <Laptop size={13} color="#94a3b8" />
+            <Text style={styles.metaText}>{item.modality}</Text>
+          </View>
+          <Text style={styles.metaDot}>·</Text>
+          <Text style={styles.metaText}>{item.jornada}</Text>
+        </View>
+
+        <View style={styles.tagsRow}>
+          {item.tags.map((tag, idx) => (
+            <View key={idx} style={styles.tagPill}>
+              <Text style={styles.tagText}>{tag}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.cardFooter}>
+          <View style={styles.postedRow}>
+            <Clock size={13} color="#94a3b8" />
+            <Text style={styles.postedText}>Publicado {item.posted_at}</Text>
+          </View>
+
+          <TouchableOpacity
+            style={item.fast_apply ? styles.applyBtnPrimary : styles.applyBtnSecondary}
+            onPress={() =>
+              Alert.alert('Postulación Enviada', `Tu candidatura para ${item.title} en ${item.company} ha sido registrada.`)
+            }
+            activeOpacity={0.85}
+          >
+            <Text style={item.fast_apply ? styles.applyBtnPrimaryText : styles.applyBtnSecondaryText}>
+              {item.fast_apply ? 'Inscripción Directa' : 'Ver Candidatura'}
+            </Text>
+            <ArrowUpRight size={14} color={item.fast_apply ? '#ffffff' : '#0f172a'} />
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
+  const renderFiltersSidebar = () => (
+    <View style={styles.sidebar}>
+      <View style={styles.sidebarHeader}>
+        <Filter size={15} color="#2563eb" />
+        <Text style={styles.sidebarHeaderTitle}>FILTROS DE BÚSQUEDA</Text>
       </View>
 
-      {/* Footer */}
-      <View style={styles.cardFooter}>
-        <Text style={styles.postedText}>Publicado {item.posted_at}</Text>
-        <TouchableOpacity style={styles.applyButton}>
-          <Text style={styles.applyButtonText}>Inscripción Directa</Text>
-          <ArrowRight size={14} color="#ffffff" />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-
-  return (
-    <View style={styles.container}>
-      {/* Search Bar */}
-      <View style={styles.searchHeader}>
-        <View style={styles.searchInputContainer}>
-          <Search size={18} color="#94a3b8" />
+      {/* Buscar */}
+      <View style={styles.filterSection}>
+        <Text style={styles.filterLabel}>BUSCAR</Text>
+        <View style={styles.sidebarSearchBox}>
+          <Search size={15} color="#94a3b8" />
           <TextInput
-            style={styles.searchInput}
-            placeholder="Puesto, tecnología o empresa..."
+            style={styles.sidebarSearchInput}
+            placeholder="Puesto, tecnología, empresa..."
             placeholderTextColor="#94a3b8"
             value={search}
             onChangeText={setSearch}
           />
         </View>
-        <TouchableOpacity style={styles.filterButton}>
-          <SlidersHorizontal size={18} color="#334155" />
-        </TouchableOpacity>
       </View>
 
-      {/* Horizontal Pills */}
-      <View style={styles.pillsRow}>
-        {FILTER_PILLS.map(pill => (
-          <TouchableOpacity
-            key={pill}
-            onPress={() => setActiveFilter(pill)}
-            style={[styles.pill, activeFilter === pill && styles.activePill]}
-          >
-            <Text style={[styles.pillLabel, activeFilter === pill && styles.activePillLabel]}>
-              {pill}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {/* Hero Card */}
-      <View style={styles.heroCard}>
-        <View style={styles.heroTopRow}>
-          <Text style={styles.heroPre}>ANÁLISIS DE MERCADO & PERFIL</Text>
-          <View style={styles.affinityBadge}>
-            <Sparkles size={10} color="#10b981" />
-            <Text style={styles.affinityText}>98% Afinidad</Text>
-          </View>
+      {/* Modalidad */}
+      <View style={styles.filterSection}>
+        <Text style={styles.filterLabel}>MODALIDAD DE TRABAJO</Text>
+        <View style={styles.modalityGrid}>
+          {MODALITIES.map((item) => {
+            const active = modality === item;
+            return (
+              <TouchableOpacity
+                key={item}
+                style={[styles.modalityBtn, active && styles.modalityBtnActive]}
+                onPress={() => setModality(item)}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.modalityBtnText, active && styles.modalityBtnTextActive]}>
+                  {item}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
-        <Text style={styles.heroTitle}>Tu perfil técnico destaca en el Top 5% de candidatos</Text>
-        <Text style={styles.heroDesc}>
-          Tus insignias en Arquitectura Cloud y Microservicios han recibido 14 consultas esta semana.
-        </Text>
       </View>
 
-      {/* Job Feed */}
-      <FlatList
-        data={filteredJobs}
-        keyExtractor={item => item.id}
-        renderItem={renderJobCard}
-        contentContainerStyle={styles.listContent}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchJobs} />}
-      />
+      {/* Rango Salarial */}
+      <View style={styles.filterSection}>
+        <Text style={styles.filterLabel}>RANGO SALARIAL MÍNIMO</Text>
+        <View style={styles.salaryList}>
+          {SALARY_RANGES.map((range) => {
+            const active = minSalary === range.min;
+            return (
+              <TouchableOpacity
+                key={range.label}
+                style={[styles.salaryOption, active && styles.salaryOptionActive]}
+                onPress={() => setMinSalary(range.min)}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.salaryOptionText, active && styles.salaryOptionTextActive]}>
+                  {range.label}
+                </Text>
+                {active && <Check size={14} color="#059669" />}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Tipo de Jornada */}
+      <View style={styles.filterSection}>
+        <Text style={styles.filterLabel}>TIPO DE JORNADA</Text>
+        <View style={styles.jornadaRow}>
+          {JORNADAS.map((item) => {
+            const active = jornada === item;
+            return (
+              <TouchableOpacity
+                key={item}
+                style={[styles.jornadaBtn, active && styles.jornadaBtnActive]}
+                onPress={() => setJornada(item)}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.jornadaBtnText, active && styles.jornadaBtnTextActive]}>
+                  {item}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Empresas Verificadas */}
+      <View style={styles.verifiedToggleRow}>
+        <View style={{ flex: 1, paddingRight: 8 }}>
+          <Text style={styles.verifiedToggleTitle}>Empresas Verificadas</Text>
+          <Text style={styles.verifiedToggleSub}>Solo ofertas con validación oficial</Text>
+        </View>
+        <Switch
+          value={onlyVerified}
+          onValueChange={setOnlyVerified}
+          trackColor={{ false: '#cbd5e1', true: '#2563eb' }}
+          thumbColor="#ffffff"
+        />
+      </View>
     </View>
+  );
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+      <View style={[styles.pageContainer, isDesktop && styles.desktopGrid]}>
+        {/* Left Sidebar on Desktop */}
+        {isDesktop && renderFiltersSidebar()}
+
+        {/* Right Main Content */}
+        <View style={styles.mainColumn}>
+          {/* Mobile Search & Quick Pills */}
+          {!isDesktop && (
+            <View style={styles.mobileControls}>
+              <View style={styles.sidebarSearchBox}>
+                <Search size={16} color="#94a3b8" />
+                <TextInput
+                  style={styles.sidebarSearchInput}
+                  placeholder="Puesto, tecnología, empresa..."
+                  placeholderTextColor="#94a3b8"
+                  value={search}
+                  onChangeText={setSearch}
+                />
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
+                {MODALITIES.map((item) => {
+                  const active = modality === item;
+                  return (
+                    <TouchableOpacity
+                      key={item}
+                      style={[styles.mobilePill, active && styles.mobilePillActive]}
+                      onPress={() => setModality(item)}
+                    >
+                      <Text style={[styles.mobilePillText, active && styles.mobilePillTextActive]}>
+                        {item}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          )}
+
+          {/* Dark Hero Banner */}
+          <View style={[styles.heroBanner, isDesktop && styles.heroBannerDesktop]}>
+            <View style={{ flex: 1 }}>
+              <View style={styles.heroEyebrowRow}>
+                <Text style={styles.heroEyebrow}>ANÁLISIS DE MERCADO & PERFIL</Text>
+                <View style={styles.affinityPill}>
+                  <Sparkles size={11} color="#34d399" />
+                  <Text style={styles.affinityPillText}>98% Afinidad</Text>
+                </View>
+              </View>
+              <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop]}>
+                Tu perfil técnico destaca en el Top 5% de candidatos activos
+              </Text>
+              <Text style={styles.heroSubtitle}>
+                Tus insignias validadas en <Text style={styles.heroHighlight}>Arquitectura Cloud</Text> y{' '}
+                <Text style={styles.heroHighlight}>Microservicios</Text> han recibido 14 nuevas consultas directas
+                de reclutadores esta semana.
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.heroBtn}
+              onPress={() => navigation?.navigate('Insignias')}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.heroBtnText}>Ver mis insignias</Text>
+              <ArrowRight size={15} color="#ffffff" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Results Summary Bar */}
+          <View style={styles.resultsBar}>
+            <Text style={styles.resultsCount}>
+              Mostrando <Text style={styles.resultsCountBold}>{filteredJobs.length}</Text> ofertas disponibles
+              para tu perfil
+            </Text>
+            <Text style={styles.sortText}>
+              Orden: <Text style={styles.sortTextBold}>Más relevantes</Text>
+            </Text>
+          </View>
+
+          {/* Job List */}
+          {loading ? (
+            <ActivityIndicator size="large" color="#2563eb" style={{ marginTop: 40 }} />
+          ) : filteredJobs.length === 0 ? (
+            <View style={styles.emptyBox}>
+              <Text style={styles.emptyText}>No se encontraron ofertas con esos filtros.</Text>
+            </View>
+          ) : (
+            <View style={styles.cardsList}>{filteredJobs.map(renderJobCard)}</View>
+          )}
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
@@ -225,247 +477,481 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f8fafc',
   },
-  searchHeader: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    gap: 8,
+  scrollContent: {
+    paddingVertical: 24,
+    paddingHorizontal: 20,
+    paddingBottom: 48,
   },
-  searchInputContainer: {
-    flex: 1,
+  pageContainer: {
+    maxWidth: 1220,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  desktopGrid: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 24,
+  },
+  sidebar: {
+    width: 300,
     backgroundColor: '#ffffff',
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: '#e2e8f0',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    height: 44,
-    gap: 8,
+    padding: 20,
   },
-  searchInput: {
+  sidebarHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 18,
+  },
+  sidebarHeaderTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#0f172a',
+    letterSpacing: 0.4,
+  },
+  filterSection: {
+    marginBottom: 20,
+  },
+  filterLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#475569',
+    letterSpacing: 0.5,
+    marginBottom: 9,
+  },
+  sidebarSearchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 40,
+  },
+  sidebarSearchInput: {
     flex: 1,
     fontSize: 13,
     color: '#0f172a',
   },
-  filterButton: {
-    width: 44,
-    height: 44,
-    backgroundColor: '#ffffff',
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pillsRow: {
+  modalityGrid: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 6,
+    flexWrap: 'wrap',
+    gap: 8,
   },
-  pill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: '#ffffff',
+  modalityBtn: {
+    width: '48%',
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    borderRadius: 9,
     borderWidth: 1,
     borderColor: '#e2e8f0',
+    backgroundColor: '#ffffff',
   },
-  activePill: {
-    backgroundColor: '#0f172a',
-    borderColor: '#0f172a',
+  modalityBtnActive: {
+    backgroundColor: '#eff6ff',
+    borderColor: '#93c5fd',
   },
-  pillLabel: {
-    fontSize: 11,
+  modalityBtnText: {
+    fontSize: 12.5,
     fontWeight: '600',
     color: '#475569',
   },
-  activePillLabel: {
+  modalityBtnTextActive: {
+    color: '#2563eb',
+    fontWeight: '700',
+  },
+  salaryList: {
+    gap: 7,
+  },
+  salaryOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    backgroundColor: '#ffffff',
+  },
+  salaryOptionActive: {
+    backgroundColor: '#ecfdf5',
+    borderColor: '#34d399',
+  },
+  salaryOptionText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  salaryOptionTextActive: {
+    color: '#047857',
+    fontWeight: '700',
+  },
+  jornadaRow: {
+    flexDirection: 'row',
+    gap: 7,
+  },
+  jornadaBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    backgroundColor: '#ffffff',
+    alignItems: 'center',
+  },
+  jornadaBtnActive: {
+    backgroundColor: '#0f172a',
+    borderColor: '#0f172a',
+  },
+  jornadaBtnText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  jornadaBtnTextActive: {
+    color: '#ffffff',
+    fontWeight: '700',
+  },
+  verifiedToggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+    paddingTop: 16,
+  },
+  verifiedToggleTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  verifiedToggleSub: {
+    fontSize: 11.5,
+    color: '#64748b',
+    marginTop: 2,
+  },
+  mainColumn: {
+    flex: 1,
+  },
+  mobileControls: {
+    marginBottom: 16,
+  },
+  mobilePill: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 20,
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    marginRight: 8,
+  },
+  mobilePillActive: {
+    backgroundColor: '#2563eb',
+    borderColor: '#2563eb',
+  },
+  mobilePillText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  mobilePillTextActive: {
     color: '#ffffff',
   },
-  heroCard: {
-    marginHorizontal: 16,
-    marginBottom: 12,
-    backgroundColor: '#0f172a',
+  heroBanner: {
+    backgroundColor: '#0b1121',
     borderRadius: 16,
-    padding: 16,
+    padding: 22,
+    marginBottom: 18,
+    gap: 16,
   },
-  heroTopRow: {
+  heroBannerDesktop: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    justifyContent: 'space-between',
+    paddingHorizontal: 26,
+    paddingVertical: 24,
   },
-  heroPre: {
-    fontSize: 9,
+  heroEyebrowRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 8,
+    flexWrap: 'wrap',
+  },
+  heroEyebrow: {
+    fontSize: 10.5,
     fontWeight: '800',
     color: '#94a3b8',
-    letterSpacing: 0.5,
+    letterSpacing: 0.7,
   },
-  affinityBadge: {
+  affinityPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
-    borderRadius: 12,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
     gap: 4,
+    backgroundColor: 'rgba(16, 185, 129, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(52, 211, 153, 0.35)',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 20,
   },
-  affinityText: {
-    fontSize: 9,
+  affinityPillText: {
+    fontSize: 11,
     fontWeight: '700',
     color: '#34d399',
   },
   heroTitle: {
-    fontSize: 15,
+    fontSize: 19,
     fontWeight: '800',
     color: '#ffffff',
-    lineHeight: 20,
-    marginBottom: 4,
+    marginBottom: 6,
   },
-  heroDesc: {
-    fontSize: 11,
-    color: '#94a3b8',
-    lineHeight: 16,
+  heroTitleDesktop: {
+    fontSize: 21,
   },
-  listContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 24,
-    gap: 12,
+  heroSubtitle: {
+    fontSize: 13,
+    color: '#cbd5e1',
+    lineHeight: 19,
+    maxWidth: 560,
+  },
+  heroHighlight: {
+    color: '#ffffff',
+    fontWeight: '700',
+  },
+  heroBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#2563eb',
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: 10,
+    alignSelf: 'flex-start',
+  },
+  heroBtnText: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  resultsBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  resultsCount: {
+    fontSize: 13,
+    color: '#475569',
+  },
+  resultsCountBold: {
+    fontWeight: '800',
+    color: '#0f172a',
+  },
+  sortText: {
+    fontSize: 12.5,
+    color: '#64748b',
+  },
+  sortTextBold: {
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  cardsList: {
+    gap: 14,
   },
   card: {
     backgroundColor: '#ffffff',
     borderRadius: 16,
+    padding: 20,
     borderWidth: 1,
     borderColor: '#e2e8f0',
-    padding: 16,
   },
-  cardHeader: {
+  cardTopRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 12,
+    alignItems: 'flex-start',
+    gap: 14,
+    marginBottom: 14,
   },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 10,
+  logoBox: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: {
-    color: '#ffffff',
-    fontSize: 16,
+  logoText: {
+    fontSize: 20,
     fontWeight: '800',
   },
-  companyInfo: {
+  cardTitleBlock: {
     flex: 1,
   },
   companyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
+    marginBottom: 3,
+    flexWrap: 'wrap',
   },
-  companyName: {
-    fontSize: 13,
-    color: '#475569',
+  companyText: {
+    fontSize: 13.5,
     fontWeight: '600',
+    color: '#475569',
   },
-  verifiedBadge: {
+  statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
   },
-  verifiedText: {
+  verifiedBadge: {
+    backgroundColor: '#eff6ff',
+  },
+  destacadaBadge: {
+    backgroundColor: '#ecfdf5',
+  },
+  statusBadgeText: {
     fontSize: 11,
+    fontWeight: '700',
+  },
+  verifiedBadgeText: {
     color: '#2563eb',
-    fontWeight: '600',
+  },
+  destacadaBadgeText: {
+    color: '#059669',
   },
   jobTitle: {
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: '800',
     color: '#0f172a',
-    marginTop: 2,
   },
-  bookmarkButton: {
-    padding: 6,
+  bookmarkBtn: {
+    padding: 4,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 12,
+    flexWrap: 'wrap',
+    gap: 12,
+    marginBottom: 14,
   },
-  salaryChip: {
+  salaryBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     backgroundColor: '#ecfdf5',
     borderWidth: 1,
     borderColor: '#a7f3d0',
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
   salaryText: {
-    fontSize: 11,
+    fontSize: 12.5,
     fontWeight: '700',
     color: '#047857',
   },
-  modalityChip: {
+  metaItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
-  modalityText: {
-    fontSize: 11,
+  metaText: {
+    fontSize: 12.5,
     color: '#64748b',
+    fontWeight: '500',
   },
-  jornadaText: {
-    fontSize: 11,
-    color: '#94a3b8',
+  metaDot: {
+    fontSize: 12.5,
+    color: '#cbd5e1',
   },
-  tagsContainer: {
+  tagsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 14,
+    gap: 8,
+    marginBottom: 16,
   },
-  tag: {
-    backgroundColor: '#f1f5f9',
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+  tagPill: {
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 7,
   },
   tagText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: '#475569',
   },
   cardFooter: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
     borderTopWidth: 1,
     borderTopColor: '#f1f5f9',
-    paddingTop: 10,
+    paddingTop: 14,
   },
-  postedText: {
-    fontSize: 11,
-    color: '#94a3b8',
-  },
-  applyButton: {
+  postedRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2563eb',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    gap: 4,
+    gap: 6,
   },
-  applyButtonText: {
-    fontSize: 11,
-    fontWeight: '700',
+  postedText: {
+    fontSize: 12.5,
+    color: '#94a3b8',
+  },
+  applyBtnPrimary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#2563eb',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  applyBtnPrimaryText: {
     color: '#ffffff',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  applyBtnSecondary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  applyBtnSecondaryText: {
+    color: '#0f172a',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  emptyBox: {
+    backgroundColor: '#ffffff',
+    borderRadius: 14,
+    padding: 32,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#64748b',
   },
 });

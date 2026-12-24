@@ -2,6 +2,47 @@
 
 Aplicación para búsqueda de empleo con arquitectura separada en **frontend (`client/`)** y **backend (`server/`)**.
 
+## Comandos para levantar el proyecto
+
+Abre **dos terminales** desde la raíz del proyecto (`GrowUpJob`):
+
+### Terminal 1 — Levantar el Backend (`server/`)
+```bash
+cd server
+npm install
+npm run dev
+```
+El backend quedará activo en `http://localhost:3000` (API en `http://localhost:3000/api`, healthcheck en `http://localhost:3000/api/health`).
+
+### Terminal 2 — Levantar el Frontend (`client/`)
+```bash
+cd client
+npm install
+npm run start
+```
+También puedes abrirlo directamente en una plataforma específica:
+```bash
+npm run web      # Abrir en el navegador
+npm run android  # Abrir en emulador Android
+npm run ios      # Abrir en simulador iOS (macOS)
+```
+
+> **Nota (Windows PowerShell):** Si PowerShell muestra un error de política de ejecución al usar `npm`, usa `npm.cmd` en su lugar (por ejemplo, `npm.cmd run dev` y `npm.cmd run start`).
+
+### Levantar todo con Docker Compose
+```bash
+docker compose up --build
+```
+- **Backend (`server/`):** `http://localhost:3000/api`
+- **Frontend Web (`client/`):** `http://localhost:8081`
+
+Para detener y eliminar los contenedores:
+```bash
+docker compose down
+```
+
+---
+
 ## Estructura del Proyecto
 
 - **`client/`**: Frontend móvil y web en **React Native + Expo + TypeScript**.

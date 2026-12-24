@@ -7,59 +7,119 @@ import {
   StyleSheet,
   ActivityIndicator,
   Alert,
+  useWindowDimensions,
 } from 'react-native';
 import {
-  User,
+  MapPin,
   FileText,
   Upload,
   Eye,
+  Download,
   CheckCircle2,
-  Briefcase,
-  GraduationCap,
-  MapPin,
-  Sparkles,
+  Zap,
+  Plus,
+  ChevronRight,
+  Code2,
+  Globe,
+  Video,
   LogOut,
-  ExternalLink,
 } from 'lucide-react-native';
+import { LinkedinIcon } from '../../components/common/LinkedinIcon';
 import { api } from '../../services/api';
 import { signOut } from '../../services/auth';
 import { uploadUserCV } from '../../services/cvStorage';
 import { Profile } from '../../types/database.types';
 
 const MOCK_PROFILE: Profile = {
-  id: 'usr-1',
-  email: 'elena.morales@growupjob.com',
-  name: 'Elena Morales García',
+  id: 'demo-user-id',
+  email: 'oscar.mangut@growupjob.com',
+  name: 'Oscar Mangut Durán',
   headline: 'Full Stack Engineer & Cloud Architect',
   location: 'Madrid, España · Remoto global',
   anos_experiencia: '8+ años',
+  disponible_remoto: true,
+  preseleccionada_activa: true,
+  visibilidad_directa: 'Alta (+34%)',
   match_global: 94,
   ofertas_hoy: 14,
-  cv_title: 'CV_Elena_Morales_2026.pdf',
+  cv_title: 'CV_Oscar_Mangut_2026.pdf',
   cv_size: '1.2 MB',
   role: 'candidato',
 };
 
-const MOCK_APPLICATIONS = [
+const APPLICATIONS_BY_TAB = {
+  revision: [
+    {
+      id: 'app1',
+      title: 'Lead Full Stack Engineer',
+      company: 'Frontend Inc. · Híbrido',
+      badge: 'Entrevista',
+      badgeTone: 'blue' as const,
+      notes: 'Jueves 16:00 – 17:15 CET (Google Meet con CTO)',
+      cta: 'Ver sala de entrevista',
+    },
+    {
+      id: 'app2',
+      title: 'Senior React Developer',
+      company: 'DevPulsar Tech · Remoto Internacional',
+      badge: 'Finalista',
+      badgeTone: 'green' as const,
+      notes: 'Resultado de prueba técnica: 89/100 (Top 3)',
+      cta: 'Ver feedback técnico',
+    },
+  ],
+  enviadas: [
+    {
+      id: 'app3',
+      title: 'Staff Cloud Architect',
+      company: 'NexTech Solutions · 100% Remoto',
+      badge: 'Enviada',
+      badgeTone: 'blue' as const,
+      notes: 'Postulación enviada hace 1 día · Respuesta garantizada <24h',
+      cta: 'Ver estado',
+    },
+  ],
+  entrevistas: [
+    {
+      id: 'app4',
+      title: 'Lead Full Stack Engineer',
+      company: 'Frontend Inc. · Híbrido',
+      badge: 'Entrevista',
+      badgeTone: 'blue' as const,
+      notes: 'Jueves 16:00 – 17:15 CET (Google Meet con CTO)',
+      cta: 'Ver sala de entrevista',
+    },
+  ],
+};
+
+const EXPERIENCES = [
   {
-    id: 'app-1',
-    company: 'DevPulsar Tech',
-    title: 'Senior React Developer',
-    status: 'Finalista',
-    notes: 'Resultado de prueba técnica: 89/100 (Top 3)',
+    id: 'exp1',
+    title: 'Staff Cloud & Infrastructure Engineer',
+    company: 'DICE Systems & Telecom',
+    period: '2022 – Actualidad · 3 años',
+    current: true,
+    desc: 'Liderazgo técnico del equipo de arquitectura en la nube. Migración a microservicios distribuidos en AWS con reducción del 42% en latencia y 99.99% de SLA.',
+    tags: ['AWS', 'Kubernetes', 'Terraform', 'Golang'],
   },
   {
-    id: 'app-2',
-    company: 'Frontend Inc.',
-    title: 'Lead Full Stack Engineer',
-    status: 'Entrevista',
-    notes: 'Jueves 16:00 – 17:15 CET (Google Meet con CTO)',
+    id: 'exp2',
+    title: 'Senior Full Stack Developer',
+    company: 'Fintech Solutions Madrid',
+    period: '2019 – 2022 · 3 años',
+    current: false,
+    desc: 'Desarrollo de pasarela de pagos compatible con la directiva PSD2 bancaria europea. Arquitectura de frontend escalable en React, TypeScript y Node.js.',
+    tags: ['React', 'TypeScript', 'Node.js', 'PostgreSQL'],
   },
 ];
 
 export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 1024;
+
   const [profile, setProfile] = useState<Profile>(MOCK_PROFILE);
   const [uploading, setUploading] = useState(false);
+  const [activeAppTab, setActiveAppTab] = useState<'revision' | 'enviadas' | 'entrevistas'>('revision');
 
   const fetchProfile = async () => {
     try {
@@ -81,7 +141,7 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
       setUploading(true);
       const res = await uploadUserCV(profile.id);
       if (res) {
-        setProfile(prev => ({
+        setProfile((prev) => ({
           ...prev,
           cv_title: res.name,
           cv_size: res.size,
@@ -100,110 +160,324 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
     if (onLogout) onLogout();
   };
 
+  const initials = (profile.name || 'OM')
+    .split(' ')
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase();
+
+  const currentApps = APPLICATIONS_BY_TAB[activeAppTab];
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Header Profile Card */}
-      <View style={styles.profileCard}>
-        <View style={styles.avatarRow}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>EM</Text>
-          </View>
-          <View style={styles.profileDetails}>
-            <View style={styles.nameRow}>
-              <Text style={styles.profileName}>{profile.name}</Text>
-              <CheckCircle2 size={16} color="#2563eb" />
-            </View>
-            <Text style={styles.headlineText}>{profile.headline}</Text>
-            <View style={styles.locationRow}>
-              <MapPin size={12} color="#64748b" />
-              <Text style={styles.locationText}>{profile.location}</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Stats Row */}
-        <View style={styles.statsRow}>
-          <View style={styles.statBox}>
-            <Text style={styles.statValue}>{profile.anos_experiencia}</Text>
-            <Text style={styles.statLabel}>Experiencia</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Text style={styles.statValue}>{profile.match_global}%</Text>
-            <Text style={styles.statLabel}>Match medio</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Text style={styles.statValue}>{profile.ofertas_hoy}</Text>
-            <Text style={styles.statLabel}>Consultas hoy</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* CV Manager Card */}
-      <View style={styles.sectionCard}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>CURRICULUM VITAE</Text>
-          <View style={styles.atsBadge}>
-            <Text style={styles.atsBadgeText}>Indexado ATS</Text>
-          </View>
-        </View>
-
-        <View style={styles.cvRow}>
-          <FileText size={24} color="#ef4444" />
-          <View style={styles.cvInfo}>
-            <Text style={styles.cvTitle}>{profile.cv_title || 'CV_Principal.pdf'}</Text>
-            <Text style={styles.cvSize}>{profile.cv_size || '1.2 MB'} · Actualizado recientemente</Text>
-          </View>
-        </View>
-
-        <View style={styles.cvActionsRow}>
-          <TouchableOpacity
-            style={styles.cvUploadButton}
-            onPress={handleUploadCV}
-            disabled={uploading}
-          >
-            {uploading ? (
-              <ActivityIndicator color="#0f172a" size="small" />
-            ) : (
-              <>
-                <Upload size={14} color="#0f172a" />
-                <Text style={styles.cvUploadButtonText}>Actualizar</Text>
-              </>
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.cvPreviewButton}>
-            <Eye size={14} color="#ffffff" />
-            <Text style={styles.cvPreviewButtonText}>Previsualizar</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Active Candidacies Tracking */}
-      <View style={styles.sectionCard}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>MIS CANDIDATURAS ACTIVAS</Text>
-          <Text style={styles.countText}>{MOCK_APPLICATIONS.length} activas</Text>
-        </View>
-
-        {MOCK_APPLICATIONS.map((app) => (
-          <View key={app.id} style={styles.appCard}>
-            <View style={styles.appHeader}>
-              <Text style={styles.appTitle}>{app.title}</Text>
-              <View style={styles.appStatusPill}>
-                <Text style={styles.appStatusText}>{app.status}</Text>
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+      <View style={[styles.pageContainer, isDesktop && styles.desktopGrid]}>
+        {/* LEFT COLUMN */}
+        <View style={isDesktop ? styles.leftColumn : styles.fullColumn}>
+          {/* 1. Profile Summary Card */}
+          <View style={styles.card}>
+            <View style={styles.profileTopRow}>
+              <View style={styles.avatarBox}>
+                <Text style={styles.avatarText}>{initials}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <View style={styles.nameRow}>
+                  <Text style={styles.nameText}>{profile.name}</Text>
+                  <CheckCircle2 size={15} color="#2563eb" />
+                </View>
+                <Text style={styles.headlineText}>{profile.headline}</Text>
+                <View style={styles.locationRow}>
+                  <MapPin size={12} color="#94a3b8" />
+                  <Text style={styles.locationText}>{profile.location}</Text>
+                </View>
               </View>
             </View>
-            <Text style={styles.appCompany}>{app.company}</Text>
-            <Text style={styles.appNotes}>{app.notes}</Text>
-          </View>
-        ))}
-      </View>
 
-      {/* Logout Button */}
-      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-        <LogOut size={16} color="#ef4444" />
-        <Text style={styles.logoutButtonText}>Cerrar sesión</Text>
-      </TouchableOpacity>
+            <View style={styles.statusPillsRow}>
+              <View style={styles.greenPill}>
+                <View style={styles.greenDot} />
+                <Text style={styles.greenPillText}>En búsqueda activa</Text>
+              </View>
+              <View style={styles.bluePill}>
+                <Zap size={11} color="#2563eb" />
+                <Text style={styles.bluePillText}>Visibilidad: {profile.visibilidad_directa || 'Alta (+34%)'}</Text>
+              </View>
+            </View>
+
+            <View style={styles.statsRow}>
+              <View style={styles.statBox}>
+                <Text style={styles.statVal}>{profile.anos_experiencia || '8+ años'}</Text>
+                <Text style={styles.statLbl}>Experiencia</Text>
+              </View>
+              <View style={styles.statBox}>
+                <Text style={styles.statVal}>{profile.match_global || 94}%</Text>
+                <Text style={styles.statLbl}>Match medio</Text>
+              </View>
+              <View style={styles.statBox}>
+                <Text style={styles.statVal}>{profile.ofertas_hoy || 14}</Text>
+                <Text style={styles.statLbl}>Consultas hoy</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* 2. Curriculum Vitae Card */}
+          <View style={styles.card}>
+            <View style={styles.cardHeaderRow}>
+              <Text style={styles.sectionLabel}>CURRICULUM VITAE</Text>
+              <View style={styles.atsBadge}>
+                <Text style={styles.atsBadgeText}>Indexado ATS</Text>
+              </View>
+            </View>
+
+            <View style={styles.cvFileBox}>
+              <View style={styles.pdfIconBox}>
+                <FileText size={18} color="#e11d48" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cvTitle} numberOfLines={1}>
+                  {profile.cv_title || 'CV_Oscar_Mangut_2026.pdf'}
+                </Text>
+                <Text style={styles.cvMeta}>
+                  {profile.cv_size || '1.2 MB'} · Actualizado hace 3 días
+                </Text>
+              </View>
+              <TouchableOpacity onPress={() => Alert.alert('Descarga', 'Descargando copia del CV...')}>
+                <Download size={16} color="#94a3b8" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.cvButtonsRow}>
+              <TouchableOpacity
+                style={styles.cvBtnSecondary}
+                onPress={handleUploadCV}
+                disabled={uploading}
+                activeOpacity={0.8}
+              >
+                {uploading ? (
+                  <ActivityIndicator size="small" color="#0f172a" />
+                ) : (
+                  <>
+                    <Upload size={14} color="#0f172a" />
+                    <Text style={styles.cvBtnSecondaryText}>Actualizar</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.cvBtnPrimary}
+                onPress={() => Alert.alert('Previsualización', `Mostrando ${profile.cv_title}`)}
+                activeOpacity={0.85}
+              >
+                <Eye size={14} color="#ffffff" />
+                <Text style={styles.cvBtnPrimaryText}>Previsualizar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* 3. Redes & Portfolio Card */}
+          <View style={styles.card}>
+            <View style={styles.cardHeaderRow}>
+              <Text style={styles.sectionLabel}>REDES & PORTFOLIO</Text>
+              <TouchableOpacity style={styles.plusBtn}>
+                <Plus size={14} color="#475569" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.linksList}>
+              <TouchableOpacity style={styles.linkRow}>
+                <Code2 size={15} color="#475569" />
+                <Text style={styles.linkText}>github.com/oscarmangut-dev</Text>
+                <ChevronRight size={14} color="#cbd5e1" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.linkRow}>
+                <LinkedinIcon size={15} color="#475569" />
+                <Text style={styles.linkText}>linkedin.com/in/oscar-mangut</Text>
+                <ChevronRight size={14} color="#cbd5e1" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.linkRow}>
+                <Globe size={15} color="#475569" />
+                <Text style={styles.linkText}>oscarmangut.engineering</Text>
+                <ChevronRight size={14} color="#cbd5e1" />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* 4. Idiomas Acreditados Card */}
+          <View style={styles.card}>
+            <View style={styles.cardHeaderRow}>
+              <Text style={styles.sectionLabel}>IDIOMAS ACREDITADOS</Text>
+              <TouchableOpacity style={styles.plusBtn}>
+                <Plus size={14} color="#475569" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.langList}>
+              <View style={styles.langRow}>
+                <View style={styles.langCodeBox}>
+                  <Text style={styles.langCodeText}>ES</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.langName}>Español</Text>
+                  <Text style={styles.langLevel}>Nativo / Competencia profesional bilingüe</Text>
+                </View>
+              </View>
+              <View style={styles.langRow}>
+                <View style={styles.langCodeBox}>
+                  <Text style={styles.langCodeText}>EN</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.langName}>Inglés</Text>
+                  <Text style={styles.langLevel}>C1 Advanced · Certificado oficial</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* Logout button */}
+          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
+            <LogOut size={15} color="#e11d48" />
+            <Text style={styles.logoutText}>Cerrar sesión</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* RIGHT COLUMN */}
+        <View style={styles.rightColumn}>
+          {/* 1. Mis Candidaturas Activas */}
+          <View style={styles.card}>
+            <View style={styles.appsHeaderRow}>
+              <View>
+                <Text style={styles.cardBigTitle}>Mis Candidaturas Activas</Text>
+                <Text style={styles.cardSubTitle}>Seguimiento en tiempo real conectado a base de datos</Text>
+              </View>
+              <View style={styles.activasPill}>
+                <Text style={styles.activasPillText}>2 activas</Text>
+              </View>
+            </View>
+
+            {/* Segmented Tabs */}
+            <View style={styles.tabsTrack}>
+              <TouchableOpacity
+                style={[styles.tabBtn, activeAppTab === 'revision' && styles.tabBtnActive]}
+                onPress={() => setActiveAppTab('revision')}
+              >
+                <Text style={[styles.tabText, activeAppTab === 'revision' && styles.tabTextActive]}>
+                  En revisión (2)
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.tabBtn, activeAppTab === 'enviadas' && styles.tabBtnActive]}
+                onPress={() => setActiveAppTab('enviadas')}
+              >
+                <Text style={[styles.tabText, activeAppTab === 'enviadas' && styles.tabTextActive]}>
+                  Enviadas (1)
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.tabBtn, activeAppTab === 'entrevistas' && styles.tabBtnActive]}
+                onPress={() => setActiveAppTab('entrevistas')}
+              >
+                <Text style={[styles.tabText, activeAppTab === 'entrevistas' && styles.tabTextActive]}>
+                  Entrevistas (1)
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Applications list */}
+            <View style={styles.appsList}>
+              {currentApps.map((app, index) => (
+                <View
+                  key={app.id}
+                  style={[styles.appItem, index > 0 && styles.appItemBorder]}
+                >
+                  <View style={styles.appTitleRow}>
+                    <Text style={styles.appTitle}>{app.title}</Text>
+                    <View
+                      style={[
+                        styles.appBadge,
+                        app.badgeTone === 'green' ? styles.appBadgeGreen : styles.appBadgeBlue,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.appBadgeText,
+                          app.badgeTone === 'green'
+                            ? styles.appBadgeTextGreen
+                            : styles.appBadgeTextBlue,
+                        ]}
+                      >
+                        {app.badge}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={styles.appCompany}>{app.company}</Text>
+
+                  <View style={styles.appNoteRow}>
+                    <Video size={13} color="#2563eb" />
+                    <Text style={styles.appNoteText}>{app.notes}</Text>
+                  </View>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.appActionBtn,
+                      app.badgeTone === 'green'
+                        ? styles.appActionBtnGreen
+                        : styles.appActionBtnBlue,
+                    ]}
+                    onPress={() => Alert.alert(app.cta, `Abriendo detalles de ${app.title}`)}
+                  >
+                    <Text
+                      style={[
+                        styles.appActionBtnText,
+                        app.badgeTone === 'green'
+                          ? styles.appActionBtnTextGreen
+                          : styles.appActionBtnTextBlue,
+                      ]}
+                    >
+                      {app.cta}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* 2. Experiencia Laboral */}
+          <View style={styles.card}>
+            <View style={styles.cardHeaderRow}>
+              <Text style={styles.sectionLabel}>EXPERIENCIA LABORAL</Text>
+              <TouchableOpacity style={styles.plusBtn}>
+                <Plus size={14} color="#475569" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.expList}>
+              {EXPERIENCES.map((exp, index) => (
+                <View key={exp.id} style={[styles.expItem, index > 0 && styles.expItemBorder]}>
+                  <View style={styles.expHeaderRow}>
+                    <Text style={styles.expTitle}>{exp.title}</Text>
+                    {exp.current && (
+                      <View style={styles.currentBadge}>
+                        <Text style={styles.currentBadgeText}>Puesto Actual</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.expCompany}>{exp.company}</Text>
+                  <Text style={styles.expPeriod}>{exp.period}</Text>
+                  <Text style={styles.expDesc}>{exp.desc}</Text>
+
+                  <View style={styles.expTagsRow}>
+                    {exp.tags.map((tag) => (
+                      <View key={tag} style={styles.expTag}>
+                        <Text style={styles.expTagText}>{tag}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </View>
+          </View>
+        </View>
+      </View>
     </ScrollView>
   );
 }
@@ -213,26 +487,50 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f8fafc',
   },
-  content: {
-    padding: 16,
-    paddingBottom: 40,
-    gap: 16,
+  scrollContent: {
+    paddingVertical: 28,
+    paddingHorizontal: 24,
+    paddingBottom: 56,
   },
-  profileCard: {
+  pageContainer: {
+    maxWidth: 1200,
+    width: '100%',
+    alignSelf: 'center',
+    gap: 20,
+  },
+  desktopGrid: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 24,
+  },
+  leftColumn: {
+    width: 350,
+    gap: 18,
+  },
+  fullColumn: {
+    width: '100%',
+    gap: 18,
+  },
+  rightColumn: {
+    flex: 1,
+    gap: 18,
+  },
+  card: {
     backgroundColor: '#ffffff',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#e2e8f0',
-    padding: 16,
+    padding: 20,
   },
-  avatarRow: {
+  profileTopRow: {
     flexDirection: 'row',
-    gap: 12,
-    marginBottom: 16,
+    alignItems: 'center',
+    gap: 14,
+    marginBottom: 14,
   },
-  avatar: {
-    width: 52,
-    height: 52,
+  avatarBox: {
+    width: 54,
+    height: 54,
     borderRadius: 14,
     backgroundColor: '#0f172a',
     alignItems: 'center',
@@ -243,21 +541,18 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
   },
-  profileDetails: {
-    flex: 1,
-  },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  profileName: {
+  nameText: {
     fontSize: 16,
     fontWeight: '800',
     color: '#0f172a',
   },
   headlineText: {
-    fontSize: 12,
+    fontSize: 12.5,
     color: '#475569',
     marginTop: 2,
   },
@@ -268,178 +563,440 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   locationText: {
-    fontSize: 11,
-    color: '#64748b',
+    fontSize: 11.5,
+    color: '#94a3b8',
+  },
+  statusPillsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 16,
+  },
+  greenPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#ecfdf5',
+    borderWidth: 1,
+    borderColor: '#a7f3d0',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  greenDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#059669',
+  },
+  greenPillText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#047857',
+  },
+  bluePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#bfdbfe',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  bluePillText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#2563eb',
   },
   statsRow: {
     flexDirection: 'row',
-    backgroundColor: '#f8fafc',
-    borderRadius: 12,
-    padding: 10,
+    gap: 8,
   },
   statBox: {
     flex: 1,
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
+    borderRadius: 10,
+    paddingVertical: 10,
     alignItems: 'center',
   },
-  statValue: {
-    fontSize: 15,
+  statVal: {
+    fontSize: 14.5,
     fontWeight: '800',
     color: '#0f172a',
   },
-  statLabel: {
-    fontSize: 10,
+  statLbl: {
+    fontSize: 10.5,
     color: '#64748b',
     marginTop: 2,
   },
-  sectionCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    padding: 16,
-  },
-  sectionHeader: {
+  cardHeaderRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    justifyContent: 'space-between',
+    marginBottom: 14,
   },
-  sectionTitle: {
-    fontSize: 11,
+  sectionLabel: {
+    fontSize: 11.5,
     fontWeight: '800',
-    color: '#94a3b8',
+    color: '#0f172a',
     letterSpacing: 0.5,
   },
   atsBadge: {
     backgroundColor: '#eff6ff',
     borderWidth: 1,
-    borderColor: '#bfdbfe',
+    borderColor: '#dbeafe',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
     borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
   },
   atsBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#1d4ed8',
-  },
-  countText: {
     fontSize: 11,
     fontWeight: '700',
     color: '#2563eb',
   },
-  cvRow: {
+  cvFileBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fef2f2',
-    borderWidth: 1,
-    borderColor: '#fecaca',
-    borderRadius: 10,
-    padding: 12,
     gap: 12,
-    marginBottom: 12,
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 14,
   },
-  cvInfo: {
-    flex: 1,
+  pdfIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#ffe4e6',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cvTitle: {
     fontSize: 13,
     fontWeight: '700',
     color: '#0f172a',
   },
-  cvSize: {
+  cvMeta: {
     fontSize: 11,
     color: '#64748b',
     marginTop: 2,
   },
-  cvActionsRow: {
+  cvButtonsRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
   },
-  cvUploadButton: {
+  cvBtnSecondary: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f1f5f9',
-    borderRadius: 8,
-    paddingVertical: 10,
     gap: 6,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    borderRadius: 10,
+    paddingVertical: 10,
+    backgroundColor: '#ffffff',
   },
-  cvUploadButtonText: {
-    fontSize: 12,
+  cvBtnSecondaryText: {
+    fontSize: 12.5,
     fontWeight: '700',
     color: '#0f172a',
   },
-  cvPreviewButton: {
+  cvBtnPrimary: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#2563eb',
-    borderRadius: 8,
-    paddingVertical: 10,
     gap: 6,
+    borderRadius: 10,
+    paddingVertical: 10,
+    backgroundColor: '#2563eb',
   },
-  cvPreviewButtonText: {
-    fontSize: 12,
+  cvBtnPrimaryText: {
+    fontSize: 12.5,
     fontWeight: '700',
     color: '#ffffff',
   },
-  appCard: {
-    backgroundColor: '#f8fafc',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    padding: 12,
-    marginBottom: 8,
-  },
-  appHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  plusBtn: {
+    width: 26,
+    height: 26,
+    borderRadius: 7,
+    backgroundColor: '#f1f5f9',
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  appTitle: {
+  linksList: {
+    gap: 12,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 4,
+  },
+  linkText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#334155',
+    fontWeight: '500',
+  },
+  langList: {
+    gap: 12,
+  },
+  langRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  langCodeBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 8,
+    backgroundColor: '#f1f5f9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  langCodeText: {
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: '#475569',
+  },
+  langName: {
     fontSize: 13,
     fontWeight: '700',
     color: '#0f172a',
   },
-  appStatusPill: {
-    backgroundColor: '#dbeafe',
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  appStatusText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#1e40af',
-  },
-  appCompany: {
-    fontSize: 11,
+  langLevel: {
+    fontSize: 11.5,
     color: '#64748b',
-    marginTop: 2,
+    marginTop: 1,
   },
-  appNotes: {
-    fontSize: 11,
-    color: '#334155',
-    marginTop: 6,
-  },
-  logoutButton: {
+  logoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fef2f2',
-    borderWidth: 1,
-    borderColor: '#fecaca',
-    borderRadius: 12,
-    paddingVertical: 14,
     gap: 8,
-    marginTop: 8,
+    backgroundColor: '#fff1f2',
+    borderWidth: 1,
+    borderColor: '#fecdd3',
+    borderRadius: 12,
+    paddingVertical: 11,
   },
-  logoutButtonText: {
+  logoutText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#ef4444',
+    color: '#e11d48',
+  },
+  appsHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  cardBigTitle: {
+    fontSize: 16.5,
+    fontWeight: '800',
+    color: '#0f172a',
+  },
+  cardSubTitle: {
+    fontSize: 12.5,
+    color: '#64748b',
+    marginTop: 2,
+  },
+  activasPill: {
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#dbeafe',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  activasPillText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#2563eb',
+  },
+  tabsTrack: {
+    flexDirection: 'row',
+    backgroundColor: '#f1f5f9',
+    borderRadius: 10,
+    padding: 4,
+    marginBottom: 18,
+  },
+  tabBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  tabBtnActive: {
+    backgroundColor: '#ffffff',
+  },
+  tabText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#64748b',
+  },
+  tabTextActive: {
+    color: '#0f172a',
+    fontWeight: '700',
+  },
+  appsList: {
+    gap: 16,
+  },
+  appItem: {
+    paddingTop: 2,
+  },
+  appItemBorder: {
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+    paddingTop: 16,
+  },
+  appTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 3,
+  },
+  appTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#0f172a',
+  },
+  appBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  appBadgeBlue: {
+    backgroundColor: '#eff6ff',
+  },
+  appBadgeGreen: {
+    backgroundColor: '#ecfdf5',
+  },
+  appBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  appBadgeTextBlue: {
+    color: '#2563eb',
+  },
+  appBadgeTextGreen: {
+    color: '#059669',
+  },
+  appCompany: {
+    fontSize: 12.5,
+    color: '#64748b',
+    marginBottom: 10,
+  },
+  appNoteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginBottom: 12,
+  },
+  appNoteText: {
+    fontSize: 12.5,
+    color: '#475569',
+  },
+  appActionBtn: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 9,
+    borderWidth: 1,
+  },
+  appActionBtnBlue: {
+    backgroundColor: '#eff6ff',
+    borderColor: '#bfdbfe',
+  },
+  appActionBtnGreen: {
+    backgroundColor: '#ecfdf5',
+    borderColor: '#a7f3d0',
+  },
+  appActionBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  appActionBtnTextBlue: {
+    color: '#2563eb',
+  },
+  appActionBtnTextGreen: {
+    color: '#047857',
+  },
+  expList: {
+    gap: 18,
+  },
+  expItem: {},
+  expItemBorder: {
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+    paddingTop: 18,
+  },
+  expHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  expTitle: {
+    fontSize: 15.5,
+    fontWeight: '800',
+    color: '#0f172a',
+  },
+  currentBadge: {
+    backgroundColor: '#ecfdf5',
+    borderWidth: 1,
+    borderColor: '#a7f3d0',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  currentBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#047857',
+  },
+  expCompany: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#475569',
+    marginTop: 2,
+  },
+  expPeriod: {
+    fontSize: 11.5,
+    color: '#94a3b8',
+    marginTop: 2,
+    marginBottom: 10,
+  },
+  expDesc: {
+    fontSize: 13,
+    color: '#475569',
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  expTagsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  expTag: {
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 7,
+  },
+  expTagText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#475569',
   },
 });

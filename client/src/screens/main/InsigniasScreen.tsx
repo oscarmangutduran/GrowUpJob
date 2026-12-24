@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -6,151 +6,269 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
+  useWindowDimensions,
 } from 'react-native';
 import {
   Award,
-  ShieldCheck,
-  Zap,
   TrendingUp,
-  Brain,
   CheckCircle2,
-  Lock,
+  Clock,
+  ArrowUpRight,
   Play,
-  Sparkles,
-  ArrowRight,
+  Zap,
+  Star,
+  ChevronRight,
 } from 'lucide-react-native';
 
-const MOCK_MISSIONS = [
+const MISSIONS = [
   {
     id: 'm1',
     boost: '+15% VISIBILIDAD',
     category: 'Arquitectura de Código',
+    categoryTone: 'indigo' as const,
     title: 'Evaluación Práctica React & TypeScript',
-    desc: 'Valida tus conocimientos sobre Hooks avanzados, patrones de diseño y tipado estricto.',
+    desc: 'Valida tus conocimientos sobre Hooks avanzados, patrones de diseño de componentes y tipado estricto.',
     duration: '15 minutos',
+    cta: 'Iniciar Test',
+    ctaStyle: 'dark' as const,
   },
   {
     id: 'm2',
     boost: '+20% VISIBILIDAD',
     category: 'Idioma Profesional',
+    categoryTone: 'green' as const,
     title: 'Competencia Oral de Inglés C1',
-    desc: 'Entrevista interactiva de 3 preguntas situacionales de negocio con transcripción y análisis.',
+    desc: 'Entrevista interactiva de 3 preguntas situacionales de negocio con transcripción y análisis de fluidez.',
     duration: '8 minutos',
+    cta: 'Comenzar Audio',
+    ctaStyle: 'blue' as const,
   },
 ];
 
-const MOCK_BADGES = [
-  { id: 'b1', name: 'Cloud Architecture Pro', rank: 'Oro', status: 'obtenida' },
-  { id: 'b2', name: 'Microservices & Docker', rank: 'Platino', status: 'obtenida' },
-  { id: 'b3', name: 'System Design Patterns', rank: 'Plata', status: 'obtenida' },
-  { id: 'b4', name: 'High Concurrency Go/Rust', rank: 'Bronce', status: 'en_progreso' },
+const LEVELS = [
+  { name: 'Nivel 1 & 2: Iniciado', sub: 'Perfil básico completado', xp: '0 - 400 XP', current: false },
+  { name: 'Nivel 3: Profesional', sub: '1 test técnico aprobado', xp: '401 - 700 XP', current: false },
+  { name: 'Nivel 4: Destacado (Tú)', sub: '3 tests y CV verificado', xp: '850 XP', current: true },
+  { name: 'Nivel 5: Experto Elite', sub: 'Recomendaciones y liderazgo', xp: '1.000+ XP', current: false },
 ];
 
 export default function InsigniasScreen() {
-  const [activeTab, setActiveTab] = useState<'misiones' | 'catalogo'>('misiones');
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 1024;
 
   const handleStartMission = (title: string) => {
-    Alert.alert('Evaluación Técnica', `Iniciando prueba: ${title}.\nRecibirás tu feedback e insignia al completar el test.`);
+    Alert.alert(
+      'Evaluación Técnica',
+      `Iniciando prueba: ${title}.\nRecibirás tu feedback e insignia al completar el test.`
+    );
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Level Summary Banner */}
-      <View style={styles.levelCard}>
-        <View style={styles.levelTopRow}>
-          <View style={styles.levelBadge}>
-            <Sparkles size={10} color="#60a5fa" />
-            <Text style={styles.levelBadgeText}>Nivel de Confianza · 4 de 5</Text>
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+      <View style={styles.pageContainer}>
+        {/* Header Row */}
+        <View style={[styles.headerRow, isDesktop && styles.headerRowDesktop]}>
+          <View style={{ flex: 1 }}>
+            <View style={styles.eyebrowPill}>
+              <Award size={12} color="#2563eb" />
+              <Text style={styles.eyebrowText}>Acreditación y Reputación Profesional</Text>
+            </View>
+            <Text style={[styles.pageTitle, isDesktop && styles.pageTitleDesktop]}>
+              Insignias y Verificaciones Técnicas
+            </Text>
+            <Text style={styles.pageSubtitle}>
+              Demuestra tus habilidades técnicas y blandas con evaluaciones prácticas objetivas. Los perfiles con
+              insignias validadas reciben prioridad por parte de las empresas.
+            </Text>
           </View>
-          <View style={styles.boostPill}>
-            <TrendingUp size={12} color="#10b981" />
-            <Text style={styles.boostPillText}>3.2x Mayor Visibilidad</Text>
-          </View>
-        </View>
 
-        <Text style={styles.levelTitle}>Nivel 4: Candidato Destacado</Text>
-        <Text style={styles.levelDesc}>
-          Faltan solo 150 XP para desbloquear el Nivel 5: Experto Elite y la insignia de Liderazgo Técnico.
-        </Text>
-
-        <View style={styles.progressContainer}>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: '85%' }]} />
-          </View>
-          <View style={styles.progressLabels}>
-            <Text style={styles.progressValue}>850 / 1.000 XP acumulados</Text>
-            <Text style={styles.progressPercent}>85%</Text>
+          <View style={styles.statCard}>
+            <Text style={styles.statLabel}>CREDENCIALES VALIDADAS</Text>
+            <Text style={styles.statValue}>
+              3 <Text style={styles.statTotal}>/ 6</Text>
+            </Text>
           </View>
         </View>
-      </View>
 
-      {/* Tabs */}
-      <View style={styles.tabsRow}>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === 'misiones' && styles.activeTab]}
-          onPress={() => setActiveTab('misiones')}
-        >
-          <Text style={[styles.tabText, activeTab === 'misiones' && styles.activeTabText]}>
-            Misiones para Aumentar Visibilidad
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === 'catalogo' && styles.activeTab]}
-          onPress={() => setActiveTab('catalogo')}
-        >
-          <Text style={[styles.tabText, activeTab === 'catalogo' && styles.activeTabText]}>
-            Insignias Validadas (3)
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Tab Content */}
-      {activeTab === 'misiones' ? (
-        <View style={styles.missionsList}>
-          {MOCK_MISSIONS.map((m) => (
-            <View key={m.id} style={styles.missionCard}>
-              <View style={styles.missionTopRow}>
-                <View style={styles.boostBadge}>
-                  <Text style={styles.boostBadgeText}>{m.boost}</Text>
+        {/* Main 2-Column Layout */}
+        <View style={[styles.contentGrid, isDesktop && styles.contentGridDesktop]}>
+          {/* Left Column */}
+          <View style={styles.leftColumn}>
+            {/* Dark Level Banner */}
+            <View style={[styles.levelCard, isDesktop && styles.levelCardDesktop]}>
+              <View style={{ flex: 1 }}>
+                <View style={styles.levelTopRow}>
+                  <View style={styles.levelBadge}>
+                    <Star size={11} color="#ffffff" fill="#ffffff" />
+                    <Text style={styles.levelBadgeText}>Nivel de Confianza</Text>
+                  </View>
+                  <Text style={styles.levelCountText}>Nivel 4 de 5</Text>
                 </View>
-                <View style={styles.categoryBadge}>
-                  <Text style={styles.categoryBadgeText}>{m.category}</Text>
+
+                <Text style={styles.levelTitle}>Nivel 4: Candidato Destacado</Text>
+                <Text style={styles.levelDesc}>
+                  Faltan solo <Text style={styles.levelBold}>150 XP</Text> para desbloquear el{' '}
+                  <Text style={styles.levelLink}>Nivel 5: Experto Elite</Text> y la insignia de Liderazgo
+                  Técnico.
+                </Text>
+
+                <View style={styles.progressHeader}>
+                  <Text style={styles.progressValue}>850 / 1.000 XP acumulados</Text>
+                  <Text style={styles.progressPercent}>85%</Text>
+                </View>
+                <View style={styles.progressBar}>
+                  <View style={[styles.progressFill, { width: '85%' }]} />
                 </View>
               </View>
 
-              <Text style={styles.missionTitle}>{m.title}</Text>
-              <Text style={styles.missionDesc}>{m.desc}</Text>
-
-              <View style={styles.missionFooter}>
-                <Text style={styles.durationText}>Duración estimada: {m.duration}</Text>
-                <TouchableOpacity
-                  style={styles.startButton}
-                  onPress={() => handleStartMission(m.title)}
-                >
-                  <Text style={styles.startButtonText}>Iniciar Test</Text>
-                  <Play size={12} color="#ffffff" fill="#ffffff" />
-                </TouchableOpacity>
+              <View style={styles.visibilityBox}>
+                <View style={styles.visibilityIconCircle}>
+                  <TrendingUp size={20} color="#60a5fa" />
+                </View>
+                <Text style={styles.visibilityValue}>3.2x</Text>
+                <Text style={styles.visibilityLabel}>Mayor Visibilidad</Text>
               </View>
             </View>
-          ))}
-        </View>
-      ) : (
-        <View style={styles.badgesGrid}>
-          {MOCK_BADGES.map((b) => (
-            <View key={b.id} style={styles.badgeCard}>
-              <View style={styles.badgeIconBox}>
-                <Award size={24} color={b.status === 'obtenida' ? '#f59e0b' : '#94a3b8'} />
-              </View>
-              <Text style={styles.badgeName}>{b.name}</Text>
-              <View style={[styles.rankPill, b.status === 'obtenida' ? styles.rankPillObtained : styles.rankPillLocked]}>
-                <Text style={[styles.rankText, b.status === 'obtenida' ? styles.rankTextObtained : styles.rankTextLocked]}>
-                  {b.rank} · {b.status === 'obtenida' ? 'Verificada' : 'En progreso'}
+
+            {/* Missions Header */}
+            <View style={styles.missionsHeaderRow}>
+              <View>
+                <Text style={styles.missionsTitle}>Misiones para Aumentar Visibilidad</Text>
+                <Text style={styles.missionsSub}>
+                  Supera pruebas cortas y directas para acreditar habilidades en tu CV
                 </Text>
               </View>
+              <View style={styles.activeTodayPill}>
+                <Text style={styles.activeTodayText}>3 activas hoy</Text>
+              </View>
             </View>
-          ))}
+
+            {/* Missions List */}
+            <View style={styles.missionsList}>
+              {MISSIONS.map((m) => (
+                <View key={m.id} style={[styles.missionCard, isDesktop && styles.missionCardDesktop]}>
+                  <View style={{ flex: 1 }}>
+                    <View style={styles.missionPillsRow}>
+                      <View style={styles.boostPill}>
+                        <Text style={styles.boostPillText}>{m.boost}</Text>
+                      </View>
+                      <View
+                        style={[
+                          styles.catPill,
+                          m.categoryTone === 'green' ? styles.catPillGreen : styles.catPillIndigo,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.catPillText,
+                            m.categoryTone === 'green'
+                              ? styles.catPillTextGreen
+                              : styles.catPillTextIndigo,
+                          ]}
+                        >
+                          {m.category}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <Text style={styles.missionTitle}>{m.title}</Text>
+                    <Text style={styles.missionDesc}>{m.desc}</Text>
+
+                    <View style={styles.durationRow}>
+                      <Clock size={12} color="#94a3b8" />
+                      <Text style={styles.durationText}>Duración estimada: {m.duration}</Text>
+                    </View>
+                  </View>
+
+                  <TouchableOpacity
+                    style={m.ctaStyle === 'blue' ? styles.missionBtnBlue : styles.missionBtnDark}
+                    onPress={() => handleStartMission(m.title)}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.missionBtnText}>{m.cta}</Text>
+                    {m.ctaStyle === 'blue' ? (
+                      <Play size={13} color="#ffffff" fill="#ffffff" />
+                    ) : (
+                      <ArrowUpRight size={14} color="#ffffff" />
+                    )}
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* Right Column */}
+          <View style={isDesktop ? styles.rightColumn : styles.fullColumn}>
+            {/* Beneficios de Validación */}
+            <View style={styles.sideCard}>
+              <View style={styles.benefitsHeader}>
+                <View style={styles.zapIconBox}>
+                  <Zap size={16} color="#2563eb" />
+                </View>
+                <View>
+                  <Text style={styles.sideCardTitle}>Beneficios de Validación</Text>
+                  <Text style={styles.sideCardSub}>¿Por qué completar insignias?</Text>
+                </View>
+              </View>
+
+              <View style={styles.benefitsList}>
+                <View style={styles.benefitItem}>
+                  <CheckCircle2 size={15} color="#059669" style={{ marginTop: 2 }} />
+                  <Text style={styles.benefitText}>
+                    <Text style={styles.benefitBold}>Acceso a entrevistas prioritarias: </Text>
+                    Las empresas filtran candidatos con competencias demostradas.
+                  </Text>
+                </View>
+                <View style={styles.benefitItem}>
+                  <CheckCircle2 size={15} color="#059669" style={{ marginTop: 2 }} />
+                  <Text style={styles.benefitText}>
+                    <Text style={styles.benefitBold}>Sello de verificación en el CV: </Text>
+                    Exporta tu currículum con enlaces criptográficos a tus tests.
+                  </Text>
+                </View>
+                <View style={styles.benefitItem}>
+                  <CheckCircle2 size={15} color="#059669" style={{ marginTop: 2 }} />
+                  <Text style={styles.benefitText}>
+                    <Text style={styles.benefitBold}>Garantía de banda salarial: </Text>
+                    Perfiles verificados obtienen ofertas un 18% superiores en promedio.
+                  </Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={styles.auditLinkRow}
+                onPress={() => Alert.alert('Auditoría', 'Todas las evaluaciones son revisadas por referentes técnicos.')}
+              >
+                <Text style={styles.auditLinkText}>Leer cómo auditamos las pruebas</Text>
+                <ChevronRight size={14} color="#2563eb" />
+              </TouchableOpacity>
+            </View>
+
+            {/* Escala de Niveles GrowUpJob */}
+            <View style={styles.sideCard}>
+              <Text style={[styles.sideCardTitle, { marginBottom: 14 }]}>Escala de Niveles GrowUpJob</Text>
+              <View style={styles.levelsList}>
+                {LEVELS.map((lvl) => (
+                  <View
+                    key={lvl.name}
+                    style={[styles.levelRowCard, lvl.current && styles.levelRowCardActive]}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.levelRowName, lvl.current && styles.levelRowNameActive]}>
+                        {lvl.name}
+                      </Text>
+                      <Text style={styles.levelRowSub}>{lvl.sub}</Text>
+                    </View>
+                    <Text style={[styles.levelRowXp, lvl.current && styles.levelRowXpActive]}>
+                      {lvl.xp}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          </View>
         </View>
-      )}
+      </View>
     </ScrollView>
   );
 }
@@ -160,243 +278,452 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f8fafc',
   },
-  content: {
-    padding: 16,
-    paddingBottom: 40,
+  scrollContent: {
+    paddingVertical: 28,
+    paddingHorizontal: 24,
+    paddingBottom: 56,
+  },
+  pageContainer: {
+    maxWidth: 1200,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  headerRow: {
     gap: 16,
+    marginBottom: 24,
+  },
+  headerRowDesktop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  eyebrowPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#dbeafe',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+    marginBottom: 10,
+  },
+  eyebrowText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#2563eb',
+  },
+  pageTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#0f172a',
+    marginBottom: 6,
+  },
+  pageTitleDesktop: {
+    fontSize: 28,
+  },
+  pageSubtitle: {
+    fontSize: 14,
+    color: '#64748b',
+    maxWidth: 660,
+    lineHeight: 20,
+  },
+  statCard: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 22,
+    alignItems: 'flex-end',
+  },
+  statLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#94a3b8',
+    letterSpacing: 0.4,
+  },
+  statValue: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#0f172a',
+    marginTop: 4,
+  },
+  statTotal: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#94a3b8',
+  },
+  contentGrid: {
+    gap: 22,
+  },
+  contentGridDesktop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 24,
+  },
+  leftColumn: {
+    flex: 1,
+    gap: 20,
+  },
+  rightColumn: {
+    width: 350,
+    gap: 18,
+  },
+  fullColumn: {
+    width: '100%',
+    gap: 18,
   },
   levelCard: {
-    backgroundColor: '#0f172a',
-    borderRadius: 16,
-    padding: 18,
+    backgroundColor: '#0b1121',
+    borderRadius: 18,
+    padding: 26,
+    gap: 20,
+  },
+  levelCardDesktop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 24,
   },
   levelTopRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    gap: 12,
+    marginBottom: 12,
   },
   levelBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37, 99, 235, 0.2)',
-    borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.4)',
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    gap: 4,
+    gap: 5,
+    backgroundColor: '#2563eb',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
   levelBadgeText: {
-    fontSize: 10,
+    color: '#ffffff',
+    fontSize: 11.5,
     fontWeight: '700',
-    color: '#93c5fd',
   },
-  boostPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    gap: 4,
-  },
-  boostPillText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#34d399',
+  levelCountText: {
+    color: '#94a3b8',
+    fontSize: 12,
+    fontWeight: '600',
   },
   levelTitle: {
-    fontSize: 18,
+    fontSize: 24,
     fontWeight: '800',
     color: '#ffffff',
-    marginBottom: 4,
+    marginBottom: 8,
   },
   levelDesc: {
+    fontSize: 13.5,
+    color: '#cbd5e1',
+    lineHeight: 20,
+    marginBottom: 20,
+  },
+  levelBold: {
+    color: '#ffffff',
+    fontWeight: '800',
+  },
+  levelLink: {
+    color: '#60a5fa',
+    fontWeight: '700',
+  },
+  progressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  progressValue: {
     fontSize: 12,
     color: '#94a3b8',
-    lineHeight: 18,
-    marginBottom: 16,
+    fontWeight: '600',
   },
-  progressContainer: {
-    gap: 6,
+  progressPercent: {
+    fontSize: 12.5,
+    color: '#ffffff',
+    fontWeight: '800',
   },
   progressBar: {
     height: 8,
-    backgroundColor: '#1e293b',
     borderRadius: 4,
+    backgroundColor: '#1e293b',
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#3b82f6',
     borderRadius: 4,
+    backgroundColor: '#6366f1',
   },
-  progressLabels: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  progressValue: {
-    fontSize: 10,
-    color: '#94a3b8',
-  },
-  progressPercent: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#60a5fa',
-  },
-  tabsRow: {
-    flexDirection: 'row',
-    backgroundColor: '#f1f5f9',
-    borderRadius: 12,
-    padding: 4,
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: 10,
+  visibilityBox: {
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderRadius: 16,
+    paddingVertical: 22,
+    paddingHorizontal: 26,
     alignItems: 'center',
+    minWidth: 155,
+  },
+  visibilityIconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(59, 130, 246, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(96, 165, 250, 0.4)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
+  visibilityValue: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#ffffff',
+  },
+  visibilityLabel: {
+    fontSize: 11.5,
+    color: '#94a3b8',
+    marginTop: 2,
+  },
+  missionsHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginTop: 4,
+  },
+  missionsTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#0f172a',
+  },
+  missionsSub: {
+    fontSize: 12.5,
+    color: '#64748b',
+    marginTop: 2,
+  },
+  activeTodayPill: {
+    backgroundColor: '#fffbeb',
+    borderWidth: 1,
+    borderColor: '#fde68a',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
     borderRadius: 8,
   },
-  activeTab: {
-    backgroundColor: '#ffffff',
-    elevation: 2,
-  },
-  tabText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#64748b',
-    textAlign: 'center',
-  },
-  activeTabText: {
-    color: '#0f172a',
+  activeTodayText: {
+    fontSize: 11.5,
     fontWeight: '700',
+    color: '#b45309',
   },
   missionsList: {
-    gap: 12,
+    gap: 14,
   },
   missionCard: {
     backgroundColor: '#ffffff',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#e2e8f0',
-    padding: 16,
+    padding: 20,
+    gap: 14,
   },
-  missionTopRow: {
+  missionCardDesktop: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 20,
+  },
+  missionPillsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
     marginBottom: 10,
   },
-  boostBadge: {
+  boostPill: {
     backgroundColor: '#eff6ff',
-    borderWidth: 1,
-    borderColor: '#bfdbfe',
-    borderRadius: 6,
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 3,
+    borderRadius: 6,
   },
-  boostBadgeText: {
-    fontSize: 10,
+  boostPillText: {
+    fontSize: 10.5,
     fontWeight: '800',
-    color: '#1d4ed8',
+    color: '#2563eb',
   },
-  categoryBadge: {
-    backgroundColor: '#f1f5f9',
-    borderRadius: 6,
-    paddingHorizontal: 8,
+  catPill: {
+    paddingHorizontal: 9,
     paddingVertical: 3,
+    borderRadius: 6,
   },
-  categoryBadgeText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#475569',
+  catPillIndigo: {
+    backgroundColor: '#eef2ff',
+  },
+  catPillGreen: {
+    backgroundColor: '#ecfdf5',
+  },
+  catPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  catPillTextIndigo: {
+    color: '#4338ca',
+  },
+  catPillTextGreen: {
+    color: '#047857',
   },
   missionTitle: {
-    fontSize: 15,
+    fontSize: 16.5,
     fontWeight: '800',
     color: '#0f172a',
     marginBottom: 4,
   },
   missionDesc: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#64748b',
-    lineHeight: 18,
-    marginBottom: 14,
+    lineHeight: 19,
+    marginBottom: 10,
   },
-  missionFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
-    paddingTop: 10,
-  },
-  durationText: {
-    fontSize: 11,
-    color: '#94a3b8',
-  },
-  startButton: {
+  durationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0f172a',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
     gap: 6,
   },
-  startButtonText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#ffffff',
+  durationText: {
+    fontSize: 12,
+    color: '#94a3b8',
   },
-  badgesGrid: {
+  missionBtnDark: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  badgeCard: {
-    width: '48%',
-    backgroundColor: '#ffffff',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    padding: 14,
-    alignItems: 'center',
-  },
-  badgeIconBox: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#f8fafc',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
+    gap: 6,
+    backgroundColor: '#0f172a',
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: 10,
+    alignSelf: 'flex-start',
   },
-  badgeName: {
+  missionBtnBlue: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#2563eb',
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: 10,
+    alignSelf: 'flex-start',
+  },
+  missionBtnText: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  sideCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    padding: 20,
+  },
+  benefitsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 16,
+  },
+  zapIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: '#eff6ff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sideCardTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#0f172a',
+  },
+  sideCardSub: {
     fontSize: 12,
+    color: '#64748b',
+    marginTop: 1,
+  },
+  benefitsList: {
+    gap: 14,
+    marginBottom: 18,
+  },
+  benefitItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  benefitText: {
+    flex: 1,
+    fontSize: 12.5,
+    color: '#475569',
+    lineHeight: 18,
+  },
+  benefitBold: {
     fontWeight: '700',
     color: '#0f172a',
-    textAlign: 'center',
-    marginBottom: 6,
   },
-  rankPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+  auditLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+    paddingTop: 14,
   },
-  rankPillObtained: {
-    backgroundColor: '#ecfdf5',
-  },
-  rankPillLocked: {
-    backgroundColor: '#f1f5f9',
-  },
-  rankText: {
-    fontSize: 10,
+  auditLinkText: {
+    fontSize: 12.5,
     fontWeight: '700',
+    color: '#2563eb',
   },
-  rankTextObtained: {
-    color: '#047857',
+  levelsList: {
+    gap: 10,
   },
-  rankTextLocked: {
+  levelRowCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
+    borderRadius: 10,
+    padding: 12,
+  },
+  levelRowCardActive: {
+    backgroundColor: '#eff6ff',
+    borderColor: '#bfdbfe',
+  },
+  levelRowName: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  levelRowNameActive: {
+    color: '#1d4ed8',
+  },
+  levelRowSub: {
+    fontSize: 11.5,
     color: '#64748b',
+    marginTop: 2,
+  },
+  levelRowXp: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#64748b',
+  },
+  levelRowXpActive: {
+    color: '#2563eb',
   },
 });

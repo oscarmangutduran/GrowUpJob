@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Briefcase, Landmark, BookOpen, Building2, User } from 'lucide-react-native';
 import { supabase } from '../services/supabase';
+import { DesktopTopNav, DesktopTabKey } from '../components/common/DesktopTopNav';
 
 // Real Screens
 import LoginScreen from '../screens/auth/LoginScreen';
@@ -17,6 +18,39 @@ import InsigniasScreen from '../screens/main/InsigniasScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
+function DesktopShell({ onLogout }: { onLogout: () => void }) {
+  const [activeTab, setActiveTab] = useState<DesktopTabKey>('Empleo');
+
+  const desktopNavigation = {
+    navigate: (route: string) => {
+      if (
+        route === 'Empleo' ||
+        route === 'Público' ||
+        route === 'Cursos' ||
+        route === 'Empresas' ||
+        route === 'Perfil' ||
+        route === 'Insignias'
+      ) {
+        setActiveTab(route);
+      }
+    },
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#f8fafc' }}>
+      <DesktopTopNav activeTab={activeTab} onSelectTab={setActiveTab} />
+      <View style={{ flex: 1 }}>
+        {activeTab === 'Empleo' && <EmpleoScreen navigation={desktopNavigation} />}
+        {activeTab === 'Público' && <EmpleoPublicoScreen />}
+        {activeTab === 'Cursos' && <CursosScreen />}
+        {activeTab === 'Empresas' && <EmpresasScreen />}
+        {activeTab === 'Perfil' && <PerfilScreen onLogout={onLogout} />}
+        {activeTab === 'Insignias' && <InsigniasScreen />}
+      </View>
+    </View>
+  );
+}
 
 function MainTabNavigator({ onLogout }: { onLogout: () => void }) {
   return (
@@ -70,11 +104,7 @@ function MainTabNavigator({ onLogout }: { onLogout: () => void }) {
       />
       <Tab.Screen
         name="Perfil"
-        children={() => (
-          <PerfilScreen
-            onLogout={onLogout}
-          />
-        )}
+        children={() => <PerfilScreen onLogout={onLogout} />}
         options={{
           tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
           headerTitle: 'Mi Perfil & CV',
@@ -85,6 +115,9 @@ function MainTabNavigator({ onLogout }: { onLogout: () => void }) {
 }
 
 export default function AppNavigator() {
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 1024;
+
   const [session, setSession] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [authView, setAuthView] = useState<'login' | 'register'>('login');
@@ -95,7 +128,9 @@ export default function AppNavigator() {
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
     });
 
@@ -110,20 +145,21 @@ export default function AppNavigator() {
     );
   }
 
+  const handleLogout = () => {
+    setSession(null);
+    supabase.auth.signOut();
+  };
+
+  if (session && isDesktop) {
+    return <DesktopShell onLogout={handleLogout} />;
+  }
+
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       {session ? (
         <>
           <Stack.Screen name="MainTabs">
-            {(props) => (
-              <MainTabNavigator
-                {...props}
-                onLogout={() => {
-                  setSession(null);
-                  supabase.auth.signOut();
-                }}
-              />
-            )}
+            {(props) => <MainTabNavigator {...props} onLogout={handleLogout} />}
           </Stack.Screen>
           <Stack.Screen
             name="Insignias"
