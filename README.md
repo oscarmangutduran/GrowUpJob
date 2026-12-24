@@ -1,55 +1,60 @@
 # GrowUpJob
 
-Aplicación para búsqueda de empleo.
+Aplicación para búsqueda de empleo con arquitectura separada en **frontend (`client/`)** y **backend (`server/`)**.
+
+## Estructura del Proyecto
+
+- **`client/`**: Frontend móvil y web en **React Native + Expo + TypeScript**.
+- **`server/`**: Backend API REST en **Next.js (App Router) + TypeScript**, conectado a **Supabase (PostgreSQL + Auth + Storage)**.
+
+---
 
 ## Guía de Inicio Rápido
 
-Para levantar los servidores de desarrollo de la aplicación (tanto el frontend como el backend), sigue los pasos a continuación.
+### 1. Backend (`server/` — Next.js API + Supabase)
 
----
-
-### 1. Backend (Laravel 11)
-
-El backend gestiona la API de autenticación y los datos de empleo. Asegúrate de tener XAMPP y MySQL corriendo.
-
-1. Abre una terminal y navega al directorio del servidor:
+1. Navega al directorio del servidor:
    ```bash
    cd server
    ```
-2. Instala las dependencias de PHP (si no lo has hecho aún):
+2. Instala las dependencias:
    ```bash
-   composer install
+   npm install
    ```
-3. Ejecuta las migraciones de base de datos (para crear las tablas necesarias):
+3. Configura las variables de entorno en `server/.env.local` (puedes copiar `server/.env.example`):
+   ```env
+   SUPABASE_URL=https://tu-proyecto.supabase.co
+   SUPABASE_ANON_KEY=tu-anon-key
+   CORS_ORIGIN=*
+   ```
+4. Inicia el servidor de desarrollo:
    ```bash
-   php artisan migrate
+   npm run dev
    ```
-4. Levanta el servidor local de desarrollo:
-   ```bash
-   php artisan serve
-   ```
-   *El backend estará disponible en `http://127.0.0.1:8000`.*
+   *La API estará disponible en `http://localhost:3000/api` (por ejemplo `http://localhost:3000/api/health`).*
 
 ---
 
-### 2. Frontend (React Native + Expo)
-
-El cliente frontend es una aplicación híbrida móvil desarrollada con Expo.
+### 2. Frontend (`client/` — React Native + Expo)
 
 1. Abre otra terminal independiente y navega al directorio del cliente:
    ```bash
    cd client
    ```
-2. Instala las dependencias de Node.js (si no lo has hecho aún):
+2. Instala las dependencias:
    ```bash
    npm install
    ```
-3. Inicia el servidor de desarrollo de Metro/Expo:
+3. Verifica que `client/.env` incluya la URL del backend:
+   ```env
+   EXPO_PUBLIC_API_URL=http://localhost:3000/api
+   ```
+   *(Si pruebas en un teléfono físico, sustituye `localhost` por la IP local de tu equipo, por ejemplo `http://192.168.1.X:3000/api`.)*
+4. Inicia el servidor de desarrollo de Metro/Expo:
    ```bash
    npm run start
    ```
-4. Para visualizar y probar la aplicación:
-   * **En tu teléfono físico**: Descarga la app **Expo Go** (de Google Play o App Store) y escanea el código QR que aparecerá en tu terminal.
-   * **En un emulador**: Presiona `a` para abrir en emulador de Android o `i` para iOS simulator (si estás en macOS).
+5. Para visualizar y probar la aplicación:
+   * **En tu teléfono físico**: Descarga la app **Expo Go** y escanea el código QR.
+   * **En un emulador**: Presiona `a` (Android) o `i` (iOS en macOS).
    * **En la web**: Presiona `w` para abrir en el navegador.
-

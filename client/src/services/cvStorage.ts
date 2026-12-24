@@ -1,7 +1,8 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { supabase } from './supabase';
+import { Platform } from 'react-native';
+import { api } from './api';
 
-export async function uploadUserCV(userId: string) {
+export async function uploadUserCV(_userId?: string) {
   try {
     const result = await DocumentPicker.getDocumentAsync({
       type: 'application/pdf',
@@ -13,36 +14,23 @@ export async function uploadUserCV(userId: string) {
     }
 
     const asset = result.assets[0];
-    const fileExt = asset.name.split('.').pop();
-    const filePath = `${userId}/cv_${Date.now()}.${fileExt}`;
+    const formData = new FormData();
 
-    const response = await fetch(asset.uri);
-    const blob = await response.blob();
+    if (Platform.OS === 'web') {
+      const response = await fetch(asset.uri);
+      const blob = await response.blob();
+      formData.append('file', blob, asset.name || 'curriculum.pdf');
+    } else {
+      formData.append('file', {
+        uri: asset.uri,
+        name: asset.name || 'curriculum.pdf',
+        type: asset.mimeType || 'application/pdf',
+      } as unknown as Blob);
+    }
 
-    const { data, error } = await supabase.storage
-      .from('cvs')
-      .upload(filePath, blob, {
-        contentType: 'application/pdf',
-        upsert: true,
-      });
-
-    if (error) throw error;
-
-    const fileSizeMb = (asset.size ? (asset.size / (1024 * 1024)).toFixed(1) : '1.2') + ' MB';
-
-    await supabase
-      .from('profiles')
-      .update({
-        cv_title: asset.name,
-        cv_path: filePath,
-        cv_size: fileSizeMb,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', userId);
-
-    return { filePath, name: asset.name, size: fileSizeMb };
+    return await api.uploadCV(formData);
   } catch (error: any) {
-    console.error('Error al subir el CV a Supabase Storage:', error.message);
+    console.error('Error al subir el CV al servidor:', error.message);
     throw error;
   }
 }

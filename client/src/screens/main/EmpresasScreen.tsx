@@ -12,7 +12,7 @@ import {
   Alert,
 } from 'react-native';
 import { Search, Building2, Zap, ShieldCheck, Star, MessageSquare, Clock, Check, X, ArrowRight } from 'lucide-react-native';
-import { supabase } from '../../services/supabase';
+import { api } from '../../services/api';
 import { Company } from '../../types/database.types';
 
 const MOCK_COMPANIES: Company[] = [
@@ -62,12 +62,9 @@ export default function EmpresasScreen() {
   const fetchCompanies = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('companies')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const data = await api.getCompanies();
 
-      if (!error && data && data.length > 0) {
+      if (data && data.length > 0) {
         setCompanies(data);
       }
     } catch (e) {
@@ -89,8 +86,7 @@ export default function EmpresasScreen() {
 
     try {
       if (selectedCompany) {
-        await supabase.from('company_reviews').insert({
-          company_id: selectedCompany.id,
+        await api.createCompanyReview(selectedCompany.id, {
           autor: 'Candidato Verificado',
           cargo: 'Software Engineer',
           texto: reviewText,

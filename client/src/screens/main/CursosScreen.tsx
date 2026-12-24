@@ -11,7 +11,7 @@ import {
   Linking,
 } from 'react-native';
 import { Search, BookOpen, Clock, Star, Award, ExternalLink, Sparkles } from 'lucide-react-native';
-import { supabase } from '../../services/supabase';
+import { api } from '../../services/api';
 import { Course } from '../../types/database.types';
 
 const MOCK_COURSES: Course[] = [
@@ -64,12 +64,9 @@ export default function CursosScreen() {
   const fetchCourses = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('courses')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const data = await api.getCourses();
 
-      if (!error && data && data.length > 0) {
+      if (data && data.length > 0) {
         setCourses(data);
       }
     } catch (e) {

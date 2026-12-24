@@ -10,7 +10,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { Search, SlidersHorizontal, Sparkles, ArrowRight, Bookmark, CheckCircle2, MapPin } from 'lucide-react-native';
-import { supabase } from '../../services/supabase';
+import { api } from '../../services/api';
 import { JobListing } from '../../types/database.types';
 
 const MOCK_JOBS: JobListing[] = [
@@ -71,12 +71,9 @@ export default function EmpleoScreen({ navigation }: any) {
   const fetchJobs = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('job_listings')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const data = await api.getJobs();
 
-      if (!error && data && data.length > 0) {
+      if (data && data.length > 0) {
         setJobs(data);
       }
     } catch (e) {

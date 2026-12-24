@@ -11,7 +11,7 @@ import {
   Linking,
 } from 'react-native';
 import { Search, Landmark, Calendar, Users, ExternalLink, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react-native';
-import { supabase } from '../../services/supabase';
+import { api } from '../../services/api';
 import { PublicJob } from '../../types/database.types';
 
 const MOCK_PUBLIC_JOBS: PublicJob[] = [
@@ -73,12 +73,9 @@ export default function EmpleoPublicoScreen() {
   const fetchPublicJobs = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('public_jobs')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const data = await api.getPublicJobs();
 
-      if (!error && data && data.length > 0) {
+      if (data && data.length > 0) {
         setConvocatorias(data);
       }
     } catch (e) {

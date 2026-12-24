@@ -21,7 +21,7 @@ import {
   LogOut,
   ExternalLink,
 } from 'lucide-react-native';
-import { supabase } from '../../services/supabase';
+import { api } from '../../services/api';
 import { signOut } from '../../services/auth';
 import { uploadUserCV } from '../../services/cvStorage';
 import { Profile } from '../../types/database.types';
@@ -63,17 +63,9 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
 
   const fetchProfile = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', user.id)
-          .single();
-
-        if (data && !error) {
-          setProfile(data);
-        }
+      const data = await api.getProfile();
+      if (data) {
+        setProfile(data);
       }
     } catch (e) {
       console.warn('Fallback a perfil demo:', e);
