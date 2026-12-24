@@ -56,7 +56,7 @@ const LEVELS = [
 export default function InsigniasScreen() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
 
   const handleStartMission = (title: string) => {
     Alert.alert(
@@ -226,29 +226,29 @@ export default function InsigniasScreen() {
               <View style={styles.benefitsList}>
                 <View style={styles.benefitItem}>
                   <CheckCircle2 size={15} color="#059669" style={{ marginTop: 2 }} />
-                  <Text style={styles.benefitText}>
-                    <Text style={styles.benefitBold}>Acceso a entrevistas prioritarias: </Text>
+                  <Text style={[styles.benefitText, { color: colors.textSecondary }]}>
+                    <Text style={[styles.benefitBold, { color: colors.text }]}>Acceso a entrevistas prioritarias: </Text>
                     Las empresas filtran candidatos con competencias demostradas.
                   </Text>
                 </View>
                 <View style={styles.benefitItem}>
                   <CheckCircle2 size={15} color="#059669" style={{ marginTop: 2 }} />
-                  <Text style={styles.benefitText}>
-                    <Text style={styles.benefitBold}>Sello de verificación en el CV: </Text>
+                  <Text style={[styles.benefitText, { color: colors.textSecondary }]}>
+                    <Text style={[styles.benefitBold, { color: colors.text }]}>Sello de verificación en el CV: </Text>
                     Exporta tu currículum con enlaces criptográficos a tus tests.
                   </Text>
                 </View>
                 <View style={styles.benefitItem}>
                   <CheckCircle2 size={15} color="#059669" style={{ marginTop: 2 }} />
-                  <Text style={styles.benefitText}>
-                    <Text style={styles.benefitBold}>Garantía de banda salarial: </Text>
+                  <Text style={[styles.benefitText, { color: colors.textSecondary }]}>
+                    <Text style={[styles.benefitBold, { color: colors.text }]}>Garantía de banda salarial: </Text>
                     Perfiles verificados obtienen ofertas un 18% superiores en promedio.
                   </Text>
                 </View>
               </View>
 
               <TouchableOpacity
-                style={styles.auditLinkRow}
+                style={[styles.auditLinkRow, { borderTopColor: colors.borderLight }]}
                 onPress={() => Alert.alert('Auditoría', 'Todas las evaluaciones son revisadas por referentes técnicos.')}
               >
                 <Text style={styles.auditLinkText}>Leer cómo auditamos las pruebas</Text>
@@ -265,15 +265,31 @@ export default function InsigniasScreen() {
                 {LEVELS.map((lvl) => (
                   <View
                     key={lvl.name}
-                    style={[styles.levelRowCard, lvl.current && styles.levelRowCardActive]}
+                    style={[
+                      styles.levelRowCard,
+                      { backgroundColor: colors.surfaceAlt, borderColor: colors.borderLight },
+                      lvl.current && (isDark ? { backgroundColor: 'rgba(59, 130, 246, 0.16)', borderColor: 'rgba(96, 165, 250, 0.35)' } : styles.levelRowCardActive),
+                    ]}
                   >
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.levelRowName, lvl.current && styles.levelRowNameActive]}>
+                      <Text
+                        style={[
+                          styles.levelRowName,
+                          { color: colors.text },
+                          lvl.current && { color: isDark ? '#60a5fa' : '#1d4ed8' },
+                        ]}
+                      >
                         {lvl.name}
                       </Text>
-                      <Text style={styles.levelRowSub}>{lvl.sub}</Text>
+                      <Text style={[styles.levelRowSub, { color: colors.textMuted }]}>{lvl.sub}</Text>
                     </View>
-                    <Text style={[styles.levelRowXp, lvl.current && styles.levelRowXpActive]}>
+                    <Text
+                      style={[
+                        styles.levelRowXp,
+                        { color: colors.textSecondary },
+                        lvl.current && { color: isDark ? '#60a5fa' : '#2563eb' },
+                      ]}
+                    >
                       {lvl.xp}
                     </Text>
                   </View>

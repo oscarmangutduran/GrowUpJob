@@ -256,16 +256,26 @@ export default function EmpleoScreen({ navigation }: any) {
           </View>
 
           <TouchableOpacity
-            style={item.fast_apply ? styles.applyBtnPrimary : styles.applyBtnSecondary}
+            style={
+              item.fast_apply
+                ? styles.applyBtnPrimary
+                : [styles.applyBtnSecondary, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]
+            }
             onPress={() =>
               Alert.alert('Postulación Enviada', `Tu candidatura para ${item.title} en ${item.company} ha sido registrada.`)
             }
             activeOpacity={0.85}
           >
-            <Text style={item.fast_apply ? styles.applyBtnPrimaryText : styles.applyBtnSecondaryText}>
+            <Text
+              style={
+                item.fast_apply
+                  ? styles.applyBtnPrimaryText
+                  : [styles.applyBtnSecondaryText, { color: colors.text }]
+              }
+            >
               {item.fast_apply ? 'Inscripción Directa' : 'Ver Candidatura'}
             </Text>
-            <ArrowUpRight size={14} color={item.fast_apply ? '#ffffff' : '#0f172a'} />
+            <ArrowUpRight size={14} color={item.fast_apply ? '#ffffff' : colors.text} />
           </TouchableOpacity>
         </View>
       </View>
@@ -484,12 +494,12 @@ export default function EmpleoScreen({ navigation }: any) {
 
           {/* Results Summary Bar */}
           <View style={styles.resultsBar}>
-            <Text style={styles.resultsCount}>
-              Mostrando <Text style={styles.resultsCountBold}>{filteredJobs.length}</Text> ofertas disponibles
-              para tu perfil
+            <Text style={[styles.resultsCount, { color: colors.textSecondary }]}>
+              Mostrando <Text style={[styles.resultsCountBold, { color: colors.text }]}>{filteredJobs.length}</Text>{' '}
+              ofertas disponibles para tu perfil
             </Text>
-            <Text style={styles.sortText}>
-              Orden: <Text style={styles.sortTextBold}>Más relevantes</Text>
+            <Text style={[styles.sortText, { color: colors.textMuted }]}>
+              Orden: <Text style={[styles.sortTextBold, { color: colors.text }]}>Más relevantes</Text>
             </Text>
           </View>
 

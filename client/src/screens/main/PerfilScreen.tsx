@@ -129,7 +129,7 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
   const { avatarUrl, setAvatarUrl, userProfile, updateUserProfile } = useAuth();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
 
   const [profile, setProfile] = useState<Profile>({
     ...MOCK_PROFILE,
@@ -324,37 +324,42 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
             </View>
 
             <TouchableOpacity
-              style={styles.editProfileBtn}
+              style={[
+                styles.editProfileBtn,
+                isDark && { backgroundColor: 'rgba(59, 130, 246, 0.16)', borderColor: 'rgba(96, 165, 250, 0.35)' },
+              ]}
               onPress={openEditModal}
               activeOpacity={0.85}
             >
-              <Pencil size={14} color="#2563eb" />
-              <Text style={styles.editProfileBtnText}>Editar perfil</Text>
+              <Pencil size={14} color={isDark ? '#60a5fa' : '#2563eb'} />
+              <Text style={[styles.editProfileBtnText, isDark && { color: '#60a5fa' }]}>Editar perfil</Text>
             </TouchableOpacity>
 
             <View style={styles.statusPillsRow}>
-              <View style={styles.greenPill}>
+              <View style={[styles.greenPill, isDark && { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(52, 211, 153, 0.3)' }]}>
                 <View style={styles.greenDot} />
-                <Text style={styles.greenPillText}>En búsqueda activa</Text>
+                <Text style={[styles.greenPillText, isDark && { color: '#34d399' }]}>En búsqueda activa</Text>
               </View>
-              <View style={styles.bluePill}>
-                <Zap size={11} color="#2563eb" />
-                <Text style={styles.bluePillText}>Visibilidad: {profile.visibilidad_directa || 'Alta (+34%)'}</Text>
+              <View style={[styles.bluePill, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderColor: 'rgba(96, 165, 250, 0.3)' }]}>
+                <Zap size={11} color={isDark ? '#60a5fa' : '#2563eb'} />
+                <Text style={[styles.bluePillText, isDark && { color: '#60a5fa' }]}>
+                  Visibilidad: {profile.visibilidad_directa || 'Alta (+34%)'}
+                </Text>
               </View>
             </View>
 
             <View style={styles.statsRow}>
-              <View style={styles.statBox}>
-                <Text style={styles.statVal}>{profile.anos_experiencia || '8+ años'}</Text>
-                <Text style={styles.statLbl}>Experiencia</Text>
+              <View style={[styles.statBox, { backgroundColor: colors.surfaceAlt, borderColor: colors.borderLight }]}>
+                <Text style={[styles.statVal, { color: colors.text }]}>{profile.anos_experiencia || '8+ años'}</Text>
+                <Text style={[styles.statLbl, { color: colors.textMuted }]}>Experiencia</Text>
               </View>
-              <View style={styles.statBox}>
-                <Text style={styles.statVal}>{profile.match_global || 94}%</Text>
-                <Text style={styles.statLbl}>Match medio</Text>
+              <View style={[styles.statBox, { backgroundColor: colors.surfaceAlt, borderColor: colors.borderLight }]}>
+                <Text style={[styles.statVal, { color: colors.text }]}>{profile.match_global || 94}%</Text>
+                <Text style={[styles.statLbl, { color: colors.textMuted }]}>Match medio</Text>
               </View>
-              <View style={styles.statBox}>
-                <Text style={styles.statVal}>{profile.ofertas_hoy || 14}</Text>
-                <Text style={styles.statLbl}>Consultas hoy</Text>
+              <View style={[styles.statBox, { backgroundColor: colors.surfaceAlt, borderColor: colors.borderLight }]}>
+                <Text style={[styles.statVal, { color: colors.text }]}>{profile.ofertas_hoy || 14}</Text>
+                <Text style={[styles.statLbl, { color: colors.textMuted }]}>Consultas hoy</Text>
               </View>
             </View>
           </View>
@@ -363,20 +368,20 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
               <Text style={[styles.sectionLabel, { color: colors.text }]}>CURRICULUM VITAE</Text>
-              <View style={styles.atsBadge}>
-                <Text style={styles.atsBadgeText}>Indexado ATS</Text>
+              <View style={[styles.atsBadge, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderColor: 'rgba(96, 165, 250, 0.3)' }]}>
+                <Text style={[styles.atsBadgeText, isDark && { color: '#60a5fa' }]}>Indexado ATS</Text>
               </View>
             </View>
 
-            <View style={styles.cvFileBox}>
+            <View style={[styles.cvFileBox, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
               <View style={styles.pdfIconBox}>
                 <FileText size={18} color="#e11d48" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.cvTitle} numberOfLines={1}>
+                <Text style={[styles.cvTitle, { color: colors.text }]} numberOfLines={1}>
                   {profile.cv_title || 'CV_Oscar_Mangut_2026.pdf'}
                 </Text>
-                <Text style={styles.cvMeta}>
+                <Text style={[styles.cvMeta, { color: colors.textMuted }]}>
                   {profile.cv_size || '1.2 MB'} · Actualizado hace 3 días
                 </Text>
               </View>
@@ -387,17 +392,17 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
 
             <View style={styles.cvButtonsRow}>
               <TouchableOpacity
-                style={styles.cvBtnSecondary}
+                style={[styles.cvBtnSecondary, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}
                 onPress={handleUploadCV}
                 disabled={uploading}
                 activeOpacity={0.8}
               >
                 {uploading ? (
-                  <ActivityIndicator size="small" color="#0f172a" />
+                  <ActivityIndicator size="small" color={colors.text} />
                 ) : (
                   <>
-                    <Upload size={14} color="#0f172a" />
-                    <Text style={styles.cvBtnSecondaryText}>Actualizar</Text>
+                    <Upload size={14} color={colors.text} />
+                    <Text style={[styles.cvBtnSecondaryText, { color: colors.text }]}>Actualizar</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -417,26 +422,26 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
               <Text style={[styles.sectionLabel, { color: colors.text }]}>REDES & PORTFOLIO</Text>
-              <TouchableOpacity style={styles.plusBtn}>
-                <Plus size={14} color="#475569" />
+              <TouchableOpacity style={[styles.plusBtn, { backgroundColor: colors.pillBg }]}>
+                <Plus size={14} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <View style={styles.linksList}>
               <TouchableOpacity style={styles.linkRow}>
-                <Code2 size={15} color="#475569" />
-                <Text style={styles.linkText}>github.com/oscarmangut-dev</Text>
-                <ChevronRight size={14} color="#cbd5e1" />
+                <Code2 size={15} color={colors.textSecondary} />
+                <Text style={[styles.linkText, { color: colors.text }]}>github.com/oscarmangut-dev</Text>
+                <ChevronRight size={14} color={colors.textMuted} />
               </TouchableOpacity>
               <TouchableOpacity style={styles.linkRow}>
-                <LinkedinIcon size={15} color="#475569" />
-                <Text style={styles.linkText}>linkedin.com/in/oscar-mangut</Text>
-                <ChevronRight size={14} color="#cbd5e1" />
+                <LinkedinIcon size={15} color={colors.textSecondary} />
+                <Text style={[styles.linkText, { color: colors.text }]}>linkedin.com/in/oscar-mangut</Text>
+                <ChevronRight size={14} color={colors.textMuted} />
               </TouchableOpacity>
               <TouchableOpacity style={styles.linkRow}>
-                <Globe size={15} color="#475569" />
-                <Text style={styles.linkText}>oscarmangut.engineering</Text>
-                <ChevronRight size={14} color="#cbd5e1" />
+                <Globe size={15} color={colors.textSecondary} />
+                <Text style={[styles.linkText, { color: colors.text }]}>oscarmangut.engineering</Text>
+                <ChevronRight size={14} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
           </View>
@@ -445,37 +450,48 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
               <Text style={[styles.sectionLabel, { color: colors.text }]}>IDIOMAS ACREDITADOS</Text>
-              <TouchableOpacity style={styles.plusBtn}>
-                <Plus size={14} color="#475569" />
+              <TouchableOpacity style={[styles.plusBtn, { backgroundColor: colors.pillBg }]}>
+                <Plus size={14} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <View style={styles.langList}>
               <View style={styles.langRow}>
-                <View style={styles.langCodeBox}>
-                  <Text style={styles.langCodeText}>ES</Text>
+                <View style={[styles.langCodeBox, { backgroundColor: colors.pillBg }]}>
+                  <Text style={[styles.langCodeText, { color: colors.text }]}>ES</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.langName}>Español</Text>
-                  <Text style={styles.langLevel}>Nativo / Competencia profesional bilingüe</Text>
+                  <Text style={[styles.langName, { color: colors.text }]}>Español</Text>
+                  <Text style={[styles.langLevel, { color: colors.textSecondary }]}>
+                    Nativo / Competencia profesional bilingüe
+                  </Text>
                 </View>
               </View>
               <View style={styles.langRow}>
-                <View style={styles.langCodeBox}>
-                  <Text style={styles.langCodeText}>EN</Text>
+                <View style={[styles.langCodeBox, { backgroundColor: colors.pillBg }]}>
+                  <Text style={[styles.langCodeText, { color: colors.text }]}>EN</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.langName}>Inglés</Text>
-                  <Text style={styles.langLevel}>C1 Advanced · Certificado oficial</Text>
+                  <Text style={[styles.langName, { color: colors.text }]}>Inglés</Text>
+                  <Text style={[styles.langLevel, { color: colors.textSecondary }]}>
+                    C1 Advanced · Certificado oficial
+                  </Text>
                 </View>
               </View>
             </View>
           </View>
 
           {/* Logout button */}
-          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
-            <LogOut size={15} color="#e11d48" />
-            <Text style={styles.logoutText}>Cerrar sesión</Text>
+          <TouchableOpacity
+            style={[
+              styles.logoutBtn,
+              isDark && { backgroundColor: 'rgba(225, 29, 72, 0.14)', borderColor: 'rgba(244, 63, 94, 0.35)' },
+            ]}
+            onPress={handleLogout}
+            activeOpacity={0.8}
+          >
+            <LogOut size={15} color={isDark ? '#fb7185' : '#e11d48'} />
+            <Text style={[styles.logoutText, isDark && { color: '#fb7185' }]}>Cerrar sesión</Text>
           </TouchableOpacity>
         </View>
 
@@ -486,36 +502,56 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
             <View style={styles.appsHeaderRow}>
               <View>
                 <Text style={[styles.cardBigTitle, { color: colors.text }]}>Mis Candidaturas Activas</Text>
-                <Text style={styles.cardSubTitle}>Seguimiento en tiempo real conectado a base de datos</Text>
+                <Text style={[styles.cardSubTitle, { color: colors.textMuted }]}>
+                  Seguimiento en tiempo real conectado a base de datos
+                </Text>
               </View>
-              <View style={styles.activasPill}>
-                <Text style={styles.activasPillText}>2 activas</Text>
+              <View style={[styles.activasPill, isDark && { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderColor: 'rgba(96, 165, 250, 0.3)' }]}>
+                <Text style={[styles.activasPillText, isDark && { color: '#60a5fa' }]}>2 activas</Text>
               </View>
             </View>
 
             {/* Segmented Tabs */}
-            <View style={styles.tabsTrack}>
+            <View style={[styles.tabsTrack, { backgroundColor: colors.pillBg }]}>
               <TouchableOpacity
-                style={[styles.tabBtn, activeAppTab === 'revision' && styles.tabBtnActive]}
+                style={[styles.tabBtn, activeAppTab === 'revision' && { backgroundColor: colors.surface }]}
                 onPress={() => setActiveAppTab('revision')}
               >
-                <Text style={[styles.tabText, activeAppTab === 'revision' && styles.tabTextActive]}>
+                <Text
+                  style={[
+                    styles.tabText,
+                    { color: colors.textMuted },
+                    activeAppTab === 'revision' && { color: colors.text, fontWeight: '700' },
+                  ]}
+                >
                   En revisión (2)
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.tabBtn, activeAppTab === 'enviadas' && styles.tabBtnActive]}
+                style={[styles.tabBtn, activeAppTab === 'enviadas' && { backgroundColor: colors.surface }]}
                 onPress={() => setActiveAppTab('enviadas')}
               >
-                <Text style={[styles.tabText, activeAppTab === 'enviadas' && styles.tabTextActive]}>
+                <Text
+                  style={[
+                    styles.tabText,
+                    { color: colors.textMuted },
+                    activeAppTab === 'enviadas' && { color: colors.text, fontWeight: '700' },
+                  ]}
+                >
                   Enviadas (1)
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.tabBtn, activeAppTab === 'entrevistas' && styles.tabBtnActive]}
+                style={[styles.tabBtn, activeAppTab === 'entrevistas' && { backgroundColor: colors.surface }]}
                 onPress={() => setActiveAppTab('entrevistas')}
               >
-                <Text style={[styles.tabText, activeAppTab === 'entrevistas' && styles.tabTextActive]}>
+                <Text
+                  style={[
+                    styles.tabText,
+                    { color: colors.textMuted },
+                    activeAppTab === 'entrevistas' && { color: colors.text, fontWeight: '700' },
+                  ]}
+                >
                   Entrevistas (1)
                 </Text>
               </TouchableOpacity>
@@ -526,10 +562,13 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
               {currentApps.map((app, index) => (
                 <View
                   key={app.id}
-                  style={[styles.appItem, index > 0 && styles.appItemBorder]}
+                  style={[
+                    styles.appItem,
+                    index > 0 && [styles.appItemBorder, { borderTopColor: colors.borderLight }],
+                  ]}
                 >
                   <View style={styles.appTitleRow}>
-                    <Text style={styles.appTitle}>{app.title}</Text>
+                    <Text style={[styles.appTitle, { color: colors.text }]}>{app.title}</Text>
                     <View
                       style={[
                         styles.appBadge,
@@ -548,11 +587,11 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
                       </Text>
                     </View>
                   </View>
-                  <Text style={styles.appCompany}>{app.company}</Text>
+                  <Text style={[styles.appCompany, { color: colors.textMuted }]}>{app.company}</Text>
 
                   <View style={styles.appNoteRow}>
-                    <Video size={13} color="#2563eb" />
-                    <Text style={styles.appNoteText}>{app.notes}</Text>
+                    <Video size={13} color={isDark ? '#60a5fa' : '#2563eb'} />
+                    <Text style={[styles.appNoteText, { color: colors.textSecondary }]}>{app.notes}</Text>
                   </View>
 
                   <TouchableOpacity
@@ -584,30 +623,39 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
               <Text style={[styles.sectionLabel, { color: colors.text }]}>EXPERIENCIA LABORAL</Text>
-              <TouchableOpacity style={styles.plusBtn}>
-                <Plus size={14} color="#475569" />
+              <TouchableOpacity style={[styles.plusBtn, { backgroundColor: colors.pillBg }]}>
+                <Plus size={14} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <View style={styles.expList}>
               {EXPERIENCES.map((exp, index) => (
-                <View key={exp.id} style={[styles.expItem, index > 0 && styles.expItemBorder]}>
+                <View
+                  key={exp.id}
+                  style={[
+                    styles.expItem,
+                    index > 0 && [styles.expItemBorder, { borderTopColor: colors.borderLight }],
+                  ]}
+                >
                   <View style={styles.expHeaderRow}>
-                    <Text style={styles.expTitle}>{exp.title}</Text>
+                    <Text style={[styles.expTitle, { color: colors.text }]}>{exp.title}</Text>
                     {exp.current && (
                       <View style={styles.currentBadge}>
                         <Text style={styles.currentBadgeText}>Puesto Actual</Text>
                       </View>
                     )}
                   </View>
-                  <Text style={styles.expCompany}>{exp.company}</Text>
-                  <Text style={styles.expPeriod}>{exp.period}</Text>
-                  <Text style={styles.expDesc}>{exp.desc}</Text>
+                  <Text style={[styles.expCompany, { color: colors.textSecondary }]}>{exp.company}</Text>
+                  <Text style={[styles.expPeriod, { color: colors.textMuted }]}>{exp.period}</Text>
+                  <Text style={[styles.expDesc, { color: colors.textSecondary }]}>{exp.desc}</Text>
 
                   <View style={styles.expTagsRow}>
                     {exp.tags.map((tag) => (
-                      <View key={tag} style={styles.expTag}>
-                        <Text style={styles.expTagText}>{tag}</Text>
+                      <View
+                        key={tag}
+                        style={[styles.expTag, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}
+                      >
+                        <Text style={[styles.expTagText, { color: colors.text }]}>{tag}</Text>
                       </View>
                     ))}
                   </View>
@@ -626,20 +674,23 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
         onRequestClose={() => setEditModalVisible(false)}
       >
         <Pressable style={styles.modalOverlay} onPress={() => setEditModalVisible(false)}>
-          <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Editar perfil</Text>
+          <Pressable
+            style={[styles.modalCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={[styles.modalHeader, { borderBottomColor: colors.borderLight }]}>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>Editar perfil</Text>
               <TouchableOpacity
-                style={styles.modalCloseBtn}
+                style={[styles.modalCloseBtn, { backgroundColor: colors.surfaceAlt }]}
                 onPress={() => setEditModalVisible(false)}
               >
-                <X size={18} color="#64748b" />
+                <X size={18} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
 
             <ScrollView contentContainerStyle={styles.modalBody}>
               {/* Photo picker inside modal */}
-              <View style={styles.modalPhotoRow}>
+              <View style={[styles.modalPhotoRow, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
                 <TouchableOpacity
                   style={styles.avatarTouchable}
                   onPress={handlePickAvatar}
@@ -663,8 +714,10 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
                 </TouchableOpacity>
 
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.modalPhotoTitle}>Foto de perfil</Text>
-                  <Text style={styles.modalPhotoSub}>JPG, PNG o WebP. Visible para reclutadores.</Text>
+                  <Text style={[styles.modalPhotoTitle, { color: colors.text }]}>Foto de perfil</Text>
+                  <Text style={[styles.modalPhotoSub, { color: colors.textMuted }]}>
+                    JPG, PNG o WebP. Visible para reclutadores.
+                  </Text>
                   <View style={styles.photoActionsRow}>
                     <TouchableOpacity onPress={handlePickAvatar} disabled={uploadingAvatar}>
                       <Text style={styles.changePhotoText}>
@@ -688,9 +741,9 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
               {/* Name & Last Name */}
               <View style={styles.modalRowTwoCols}>
                 <View style={styles.fieldGroup}>
-                  <Text style={styles.fieldLabel}>NOMBRE</Text>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>NOMBRE</Text>
                   <TextInput
-                    style={styles.fieldInput}
+                    style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text }]}
                     value={editName}
                     onChangeText={setEditName}
                     placeholder="Ej. Oscar"
@@ -698,9 +751,9 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
                   />
                 </View>
                 <View style={styles.fieldGroup}>
-                  <Text style={styles.fieldLabel}>APELLIDOS</Text>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>APELLIDOS</Text>
                   <TextInput
-                    style={styles.fieldInput}
+                    style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text }]}
                     value={editLastName}
                     onChangeText={setEditLastName}
                     placeholder="Ej. Mangut Durán"
@@ -711,9 +764,9 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
 
               {/* Email */}
               <View style={styles.fieldGroup}>
-                <Text style={styles.fieldLabel}>EMAIL</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>EMAIL</Text>
                 <TextInput
-                  style={styles.fieldInput}
+                  style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text }]}
                   value={editEmail}
                   onChangeText={setEditEmail}
                   placeholder="ejemplo@correo.com"
@@ -725,9 +778,9 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
 
               {/* Perfil profesional */}
               <View style={styles.fieldGroup}>
-                <Text style={styles.fieldLabel}>PERFIL PROFESIONAL</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>PERFIL PROFESIONAL</Text>
                 <TextInput
-                  style={styles.fieldInput}
+                  style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text }]}
                   value={editHeadline}
                   onChangeText={setEditHeadline}
                   placeholder="Ej. Full Stack Engineer & Cloud Architect"
@@ -736,12 +789,12 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
               </View>
             </ScrollView>
 
-            <View style={styles.modalFooter}>
+            <View style={[styles.modalFooter, { borderTopColor: colors.borderLight }]}>
               <TouchableOpacity
-                style={styles.modalCancelBtn}
+                style={[styles.modalCancelBtn, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}
                 onPress={() => setEditModalVisible(false)}
               >
-                <Text style={styles.modalCancelText}>Cancelar</Text>
+                <Text style={[styles.modalCancelText, { color: colors.textSecondary }]}>Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalSaveBtn}
