@@ -24,9 +24,16 @@ import {
   Check,
   Laptop,
   Banknote,
+  X,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react-native';
 import { api } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import {
+  PROFILE_CATEGORIES,
+  ALL_PROFESSIONAL_PROFILES,
+} from '../../constants/professionalProfiles';
 import { JobListing } from '../../types/database.types';
 
 const MOCK_JOBS: JobListing[] = [
@@ -98,6 +105,142 @@ const MOCK_JOBS: JobListing[] = [
     badge: 'Verificada',
     fast_apply: true,
   },
+  {
+    id: '5',
+    title: 'Administrador de Sistemas Linux & Cloud',
+    company: 'NexTech Solutions',
+    location: 'Híbrido Madrid',
+    salary: '44K – 54K €',
+    salary_min: 44000,
+    modality: 'Híbrido',
+    jornada: 'Completa',
+    posted_at: 'Hace 3 horas',
+    logo_color: '#2563eb',
+    logo_initial: 'N',
+    tags: ['Linux', 'Windows Server', 'Redes', 'Kubernetes', 'AWS'],
+    verified: true,
+    badge: 'Verificada',
+    fast_apply: true,
+  },
+  {
+    id: '6',
+    title: 'Desarrollador de Apps Mobile (React Native / Flutter)',
+    company: 'AppCraft Studio',
+    location: '100% Remoto',
+    salary: '42K – 55K €',
+    salary_min: 42000,
+    modality: '100% Remoto',
+    jornada: 'Completa',
+    posted_at: 'Hace 4 horas',
+    logo_color: '#10b981',
+    logo_initial: 'A',
+    tags: ['React Native', 'Expo', 'iOS', 'Android', 'TypeScript'],
+    verified: true,
+    badge: 'Destacada',
+    fast_apply: true,
+  },
+  {
+    id: '7',
+    title: 'Diseñador WordPress & WooCommerce',
+    company: 'Digital Craft Agency',
+    location: '100% Remoto',
+    salary: '30K – 38K €',
+    salary_min: 30000,
+    modality: '100% Remoto',
+    jornada: 'Completa',
+    posted_at: 'Hace 6 horas',
+    logo_color: '#4f46e5',
+    logo_initial: 'W',
+    tags: ['WordPress', 'WooCommerce', 'Elementor', 'PHP', 'CSS'],
+    verified: true,
+    badge: 'Verificada',
+    fast_apply: true,
+  },
+  {
+    id: '8',
+    title: 'Especialista en Ciberseguridad & SOC',
+    company: 'SecureNet Iberia',
+    location: 'Híbrido Barcelona',
+    salary: '50K – 62K €',
+    salary_min: 50000,
+    modality: 'Híbrido',
+    jornada: 'Completa',
+    posted_at: 'Hace 1 día',
+    logo_color: '#2563eb',
+    logo_initial: 'C',
+    tags: ['Ciberseguridad', 'Pentesting', 'SIEM', 'Firewall'],
+    verified: true,
+    badge: 'Verificada',
+    fast_apply: false,
+  },
+  {
+    id: '9',
+    title: 'Técnico/a de Administración y Contabilidad',
+    company: 'Grupo Iberia Finanzas',
+    location: 'Híbrido Madrid',
+    salary: '28K – 34K €',
+    salary_min: 28000,
+    modality: 'Híbrido',
+    jornada: 'Completa',
+    posted_at: 'Hace 6 horas',
+    logo_color: '#10b981',
+    logo_initial: 'G',
+    tags: ['Contabilidad', 'SAP', 'Facturación', 'Fiscal'],
+    verified: true,
+    badge: 'Verificada',
+    fast_apply: true,
+  },
+  {
+    id: '10',
+    title: 'Ingeniero/a de Proyectos de Energías Renovables',
+    company: 'Iberia Green Energy',
+    location: 'Híbrido Sevilla',
+    salary: '38K – 46K €',
+    salary_min: 38000,
+    modality: 'Híbrido',
+    jornada: 'Completa',
+    posted_at: 'Ayer',
+    logo_color: '#10b981',
+    logo_initial: 'I',
+    tags: ['Fotovoltaica', 'AutoCAD', 'Renovables', 'Energía'],
+    verified: true,
+    badge: 'Destacada',
+    fast_apply: true,
+  },
+  {
+    id: '11',
+    title: 'Enfermero/a de Atención Hospitalaria',
+    company: 'Clínica Salud Integral',
+    location: 'Presencial Valencia',
+    salary: '32K – 38K €',
+    salary_min: 32000,
+    modality: 'Presencial',
+    jornada: 'Completa',
+    posted_at: 'Hace 8 horas',
+    logo_color: '#2563eb',
+    logo_initial: 'S',
+    tags: ['Enfermería', 'Hospital', 'Sanidad', 'Urgencias'],
+    verified: true,
+    badge: 'Verificada',
+    fast_apply: false,
+  },
+  {
+    id: '12',
+    title: 'Account Executive B2B & Desarrollo de Negocio',
+    company: 'CloudSales Europe',
+    location: '100% Remoto',
+    salary: '36K – 48K €',
+    salary_min: 36000,
+    modality: '100% Remoto',
+    jornada: 'Completa',
+    posted_at: 'Hace 1 día',
+    logo_color: '#d97706',
+    logo_initial: 'C',
+    tags: ['Ventas', 'Comercial', 'B2B', 'CRM'],
+    verified: true,
+    badge: 'Verificada',
+    fast_apply: true,
+  },
 ];
 
 const MODALITIES = ['Cualquiera', '100% Remoto', 'Híbrido', 'Presencial'];
@@ -131,11 +274,26 @@ export default function EmpleoScreen({ navigation }: any) {
   const [jobs, setJobs] = useState<JobListing[]>(MOCK_JOBS);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
+  const [profileSearch, setProfileSearch] = useState('');
+  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({
+    tech: true,
+  });
+  const [selectedProfiles, setSelectedProfiles] = useState<string[]>([]);
   const [modality, setModality] = useState('Cualquiera');
   const [minSalary, setMinSalary] = useState(0);
   const [jornada, setJornada] = useState('Cualquiera');
   const [onlyVerified, setOnlyVerified] = useState(false);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
+
+  const toggleProfile = (profileId: string) => {
+    setSelectedProfiles((prev) =>
+      prev.includes(profileId) ? prev.filter((id) => id !== profileId) : [...prev, profileId]
+    );
+  };
+
+  const toggleCategory = (categoryId: string) => {
+    setExpandedCategories((prev) => ({ ...prev, [categoryId]: !prev[categoryId] }));
+  };
 
   const fetchJobs = async () => {
     try {
@@ -166,12 +324,21 @@ export default function EmpleoScreen({ navigation }: any) {
       job.company.toLowerCase().includes(search.toLowerCase()) ||
       job.tags.some((t) => t.toLowerCase().includes(search.toLowerCase()));
 
+    const matchesProfiles =
+      selectedProfiles.length === 0 ||
+      selectedProfiles.some((profileId) => {
+        const profile = ALL_PROFESSIONAL_PROFILES.find((p) => p.id === profileId);
+        if (!profile) return false;
+        const searchableText = `${job.title} ${job.company} ${job.tags.join(' ')}`.toLowerCase();
+        return profile.keywords.some((kw) => searchableText.includes(kw));
+      });
+
     const matchesModality = modality === 'Cualquiera' || job.modality === modality;
     const matchesSalary = !minSalary || (job.salary_min || 0) >= minSalary;
     const matchesJornada = jornada === 'Cualquiera' || job.jornada === jornada;
     const matchesVerified = !onlyVerified || Boolean(job.verified);
 
-    return matchesSearch && matchesModality && matchesSalary && matchesJornada && matchesVerified;
+    return matchesSearch && matchesProfiles && matchesModality && matchesSalary && matchesJornada && matchesVerified;
   });
 
   const renderJobCard = (item: JobListing) => {
@@ -301,6 +468,133 @@ export default function EmpleoScreen({ navigation }: any) {
             value={search}
             onChangeText={setSearch}
           />
+        </View>
+      </View>
+
+      {/* Perfiles Profesionales (Multiselección por Sector) */}
+      <View style={styles.filterSection}>
+        <View style={styles.filterLabelRow}>
+          <Text style={[styles.filterLabel, { color: colors.textMuted, marginBottom: 0 }]}>
+            PERFIL PROFESIONAL
+          </Text>
+          {selectedProfiles.length > 0 && (
+            <TouchableOpacity onPress={() => setSelectedProfiles([])}>
+              <Text style={styles.clearFilterText}>Limpiar ({selectedProfiles.length})</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+        <Text style={[styles.filterHint, { color: colors.textMuted }]}>
+          Combina varios perfiles de cualquier sector
+        </Text>
+
+        {/* Buscador rápido de perfiles */}
+        <View
+          style={[
+            styles.profileSearchBox,
+            { backgroundColor: colors.inputBg, borderColor: colors.border },
+          ]}
+        >
+          <Search size={13} color="#94a3b8" />
+          <TextInput
+            style={[styles.profileSearchInput, { color: colors.text }]}
+            placeholder="Filtrar perfil (ej. WordPress, Enfermería...)"
+            placeholderTextColor="#94a3b8"
+            value={profileSearch}
+            onChangeText={setProfileSearch}
+          />
+          {profileSearch.length > 0 && (
+            <TouchableOpacity onPress={() => setProfileSearch('')}>
+              <X size={13} color="#94a3b8" />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Categorías desplegables o resultados de búsqueda */}
+        <View style={styles.categoriesList}>
+          {PROFILE_CATEGORIES.map((category) => {
+            const query = profileSearch.trim().toLowerCase();
+            const visibleProfiles = query
+              ? category.profiles.filter(
+                  (p) =>
+                    p.label.toLowerCase().includes(query) ||
+                    category.name.toLowerCase().includes(query) ||
+                    p.keywords.some((k) => k.includes(query))
+                )
+              : category.profiles;
+
+            if (query && visibleProfiles.length === 0) return null;
+
+            const isExpanded = query.length > 0 || !!expandedCategories[category.id];
+            const selectedInCat = category.profiles.filter((p) =>
+              selectedProfiles.includes(p.id)
+            ).length;
+
+            return (
+              <View
+                key={category.id}
+                style={[styles.categoryGroup, { borderColor: colors.borderLight }]}
+              >
+                <TouchableOpacity
+                  style={styles.categoryHeader}
+                  onPress={() => toggleCategory(category.id)}
+                  activeOpacity={0.75}
+                >
+                  <Text
+                    style={[styles.categoryHeaderText, { color: colors.text }]}
+                    numberOfLines={1}
+                  >
+                    {category.name}
+                  </Text>
+                  <View style={styles.categoryHeaderRight}>
+                    {selectedInCat > 0 && (
+                      <View style={styles.catCountBadge}>
+                        <Text style={styles.catCountText}>{selectedInCat}</Text>
+                      </View>
+                    )}
+                    {isExpanded ? (
+                      <ChevronUp size={14} color={colors.textMuted} />
+                    ) : (
+                      <ChevronDown size={14} color={colors.textMuted} />
+                    )}
+                  </View>
+                </TouchableOpacity>
+
+                {isExpanded && (
+                  <View style={styles.profilesWrap}>
+                    {visibleProfiles.map((profile) => {
+                      const active = selectedProfiles.includes(profile.id);
+                      return (
+                        <TouchableOpacity
+                          key={profile.id}
+                          style={[
+                            styles.profileChip,
+                            { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+                            active &&
+                              (isDark
+                                ? { backgroundColor: 'rgba(59, 130, 246, 0.2)', borderColor: '#3b82f6' }
+                                : styles.profileChipActive),
+                          ]}
+                          onPress={() => toggleProfile(profile.id)}
+                          activeOpacity={0.8}
+                        >
+                          {active && <Check size={11} color={isDark ? '#60a5fa' : '#2563eb'} />}
+                          <Text
+                            style={[
+                              styles.profileChipText,
+                              { color: colors.textSecondary },
+                              active && { color: isDark ? '#60a5fa' : '#2563eb', fontWeight: '700' },
+                            ]}
+                          >
+                            {profile.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                )}
+              </View>
+            );
+          })}
         </View>
       </View>
 
@@ -444,6 +738,32 @@ export default function EmpleoScreen({ navigation }: any) {
                 />
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
+                {ALL_PROFESSIONAL_PROFILES.map((profile) => {
+                  const active = selectedProfiles.includes(profile.id);
+                  return (
+                    <TouchableOpacity
+                      key={profile.id}
+                      style={[
+                        styles.mobilePill,
+                        { backgroundColor: colors.surface, borderColor: colors.border },
+                        active && styles.mobilePillActive,
+                      ]}
+                      onPress={() => toggleProfile(profile.id)}
+                    >
+                      <Text
+                        style={[
+                          styles.mobilePillText,
+                          { color: colors.textSecondary },
+                          active && styles.mobilePillTextActive,
+                        ]}
+                      >
+                        {profile.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
                 {MODALITIES.map((item) => {
                   const active = modality === item;
                   return (
@@ -491,6 +811,34 @@ export default function EmpleoScreen({ navigation }: any) {
               <ArrowRight size={15} color="#ffffff" />
             </TouchableOpacity>
           </View>
+
+          {/* Active Profile Filter Chips */}
+          {selectedProfiles.length > 0 && (
+            <View style={styles.activeChipsBar}>
+              <Text style={[styles.activeChipsLabel, { color: colors.textMuted }]}>
+                Perfiles activos:
+              </Text>
+              {selectedProfiles.map((id) => {
+                const profile = ALL_PROFESSIONAL_PROFILES.find((p) => p.id === id);
+                if (!profile) return null;
+                return (
+                  <TouchableOpacity
+                    key={id}
+                    style={[
+                      styles.activeChip,
+                      isDark && { backgroundColor: 'rgba(59, 130, 246, 0.2)', borderColor: '#3b82f6' },
+                    ]}
+                    onPress={() => toggleProfile(id)}
+                  >
+                    <Text style={[styles.activeChipText, isDark && { color: '#60a5fa' }]}>
+                      {profile.label}
+                    </Text>
+                    <X size={12} color={isDark ? '#60a5fa' : '#2563eb'} />
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
 
           {/* Results Summary Bar */}
           <View style={styles.resultsBar}>
@@ -568,6 +916,128 @@ const styles = StyleSheet.create({
     color: '#475569',
     letterSpacing: 0.5,
     marginBottom: 9,
+  },
+  filterLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  clearFilterText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#2563eb',
+  },
+  filterHint: {
+    fontSize: 11,
+    color: '#64748b',
+    marginBottom: 8,
+  },
+  profileSearchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    borderWidth: 1,
+    borderRadius: 9,
+    paddingHorizontal: 10,
+    height: 34,
+    marginBottom: 10,
+  },
+  profileSearchInput: {
+    flex: 1,
+    fontSize: 12,
+  },
+  categoriesList: {
+    gap: 6,
+  },
+  categoryGroup: {
+    borderBottomWidth: 1,
+    paddingBottom: 8,
+  },
+  categoryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 5,
+    gap: 8,
+  },
+  categoryHeaderText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  categoryHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  catCountBadge: {
+    backgroundColor: '#2563eb',
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+  },
+  catCountText: {
+    color: '#ffffff',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  profilesWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 6,
+  },
+  profileChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    backgroundColor: '#ffffff',
+  },
+  profileChipActive: {
+    backgroundColor: '#eff6ff',
+    borderColor: '#93c5fd',
+  },
+  profileChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  activeChipsBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
+  activeChipsLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#64748b',
+  },
+  activeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#bfdbfe',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 16,
+  },
+  activeChipText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#2563eb',
   },
   sidebarSearchBox: {
     flexDirection: 'row',
