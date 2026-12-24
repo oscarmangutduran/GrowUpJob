@@ -3,6 +3,7 @@ import { View, useWindowDimensions } from 'react-native';
 import { Slot, Tabs, usePathname, useRouter } from 'expo-router';
 import { Briefcase, Landmark, BookOpen, Building2, User } from 'lucide-react-native';
 import { DesktopTopNav, DesktopTabKey } from '../../src/components/common/DesktopTopNav';
+import { useAuth } from '../../src/context/AuthContext';
 
 const TAB_TO_PATH: Record<DesktopTabKey, string> = {
   Empleo: '/empleo',
@@ -27,6 +28,7 @@ export default function AppGroupLayout() {
   const isDesktop = width >= 1024;
   const pathname = usePathname();
   const router = useRouter();
+  const { avatarUrl } = useAuth();
 
   if (isDesktop) {
     const activeTab = pathnameToTab(pathname);
@@ -34,6 +36,7 @@ export default function AppGroupLayout() {
       <View style={{ flex: 1, backgroundColor: '#f8fafc' }}>
         <DesktopTopNav
           activeTab={activeTab}
+          avatarUrl={avatarUrl}
           onSelectTab={(tab) => router.push(TAB_TO_PATH[tab] as any)}
         />
         <View style={{ flex: 1 }}>

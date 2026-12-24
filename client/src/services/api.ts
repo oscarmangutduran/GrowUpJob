@@ -76,6 +76,11 @@ export const api = {
       method: 'POST',
       body: formData,
     }),
+  uploadAvatar: (formData: FormData) =>
+    apiRequest<{ avatar_url: string; filePath: string }>('/profile/avatar', {
+      method: 'POST',
+      body: formData,
+    }),
   getApplications: () => apiRequest<JobApplication[]>('/applications'),
   createApplication: (job_listing_id: string, notas?: string) =>
     apiRequest<JobApplication>('/applications', {

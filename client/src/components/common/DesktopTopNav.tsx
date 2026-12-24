@@ -7,6 +7,7 @@ import {
   Modal,
   Pressable,
   ScrollView,
+  Image,
 } from 'react-native';
 import {
   Briefcase,
@@ -72,6 +73,7 @@ interface DesktopTopNavProps {
   userName?: string;
   userRole?: string;
   userInitials?: string;
+  avatarUrl?: string | null;
 }
 
 const NAV_ITEMS: { key: DesktopTabKey; label: string; Icon: React.ComponentType<{ size?: number; color?: string }> }[] = [
@@ -88,6 +90,7 @@ export function DesktopTopNav({
   userName = 'Oscar Mangut Durán',
   userRole = 'Cloud Architect',
   userInitials = 'OM',
+  avatarUrl = null,
 }: DesktopTopNavProps) {
   const [modalVisible, setModalVisible] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
@@ -194,7 +197,11 @@ export function DesktopTopNav({
             activeOpacity={0.8}
           >
             <View style={styles.avatarCircle}>
-              <Text style={styles.avatarText}>{userInitials}</Text>
+              {avatarUrl ? (
+                <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />
+              ) : (
+                <Text style={styles.avatarText}>{userInitials}</Text>
+              )}
             </View>
             <View>
               <Text style={styles.userName}>{userName}</Text>
@@ -408,6 +415,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#0f172a',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
   },
   avatarText: {
     color: '#ffffff',

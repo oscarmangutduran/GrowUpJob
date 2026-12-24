@@ -1,9 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../services/supabase';
+import { getStoredAvatar, saveStoredAvatar } from '../services/avatarStorage';
 
 interface AuthContextValue {
   session: any;
   loading: boolean;
+  avatarUrl: string | null;
+  setAvatarUrl: (url: string | null) => void;
   loginDemo: () => void;
   logout: () => Promise<void>;
 }
@@ -11,6 +14,8 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue>({
   session: null,
   loading: true,
+  avatarUrl: null,
+  setAvatarUrl: () => {},
   loginDemo: () => {},
   logout: async () => {},
 });
@@ -18,6 +23,7 @@ const AuthContext = createContext<AuthContextValue>({
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [avatarUrl, setAvatarUrlState] = useState<string | null>(() => getStoredAvatar());
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -34,6 +40,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
+  const setAvatarUrl = (url: string | null) => {
+    setAvatarUrlState(url);
+    saveStoredAvatar(url);
+  };
+
   const loginDemo = () => {
     setSession({ user: { email: 'oscar.mangut@growupjob.com' } });
   };
@@ -44,7 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ session, loading, loginDemo, logout }}>
+    <AuthContext.Provider value={{ session, loading, avatarUrl, setAvatarUrl, loginDemo, logout }}>
       {children}
     </AuthContext.Provider>
   );

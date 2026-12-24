@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Alert,
+  Image,
   useWindowDimensions,
 } from 'react-native';
 import {
@@ -23,11 +24,14 @@ import {
   Globe,
   Video,
   LogOut,
+  Camera,
 } from 'lucide-react-native';
 import { LinkedinIcon } from '../../components/common/LinkedinIcon';
 import { api } from '../../services/api';
 import { signOut } from '../../services/auth';
 import { uploadUserCV } from '../../services/cvStorage';
+import { pickAndUploadUserAvatar } from '../../services/avatarStorage';
+import { useAuth } from '../../context/AuthContext';
 import { Profile } from '../../types/database.types';
 
 const MOCK_PROFILE: Profile = {
@@ -116,9 +120,11 @@ const EXPERIENCES = [
 export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
+  const { avatarUrl, setAvatarUrl } = useAuth();
 
   const [profile, setProfile] = useState<Profile>(MOCK_PROFILE);
   const [uploading, setUploading] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [activeAppTab, setActiveAppTab] = useState<'revision' | 'enviadas' | 'entrevistas'>('revision');
 
   const fetchProfile = async () => {
@@ -126,6 +132,9 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
       const data = await api.getProfile();
       if (data) {
         setProfile(data);
+        if (data.avatar_url) {
+          setAvatarUrl(data.avatar_url);
+        }
       }
     } catch (e) {
       console.warn('Fallback a perfil demo:', e);
@@ -135,6 +144,21 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
   useEffect(() => {
     fetchProfile();
   }, []);
+
+  const handlePickAvatar = async () => {
+    try {
+      setUploadingAvatar(true);
+      const res = await pickAndUploadUserAvatar();
+      if (res?.avatar_url) {
+        setAvatarUrl(res.avatar_url);
+        setProfile((prev) => ({ ...prev, avatar_url: res.avatar_url }));
+      }
+    } catch (err: any) {
+      Alert.alert('Error', err.message || 'No se pudo cargar la foto de perfil.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const handleUploadCV = async () => {
     try {
@@ -177,9 +201,28 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
           {/* 1. Profile Summary Card */}
           <View style={styles.card}>
             <View style={styles.profileTopRow}>
-              <View style={styles.avatarBox}>
-                <Text style={styles.avatarText}>{initials}</Text>
-              </View>
+              <TouchableOpacity
+                style={styles.avatarTouchable}
+                onPress={handlePickAvatar}
+                disabled={uploadingAvatar}
+                activeOpacity={0.8}
+              >
+                <View style={styles.avatarBox}>
+                  {uploadingAvatar ? (
+                    <ActivityIndicator size="small" color="#ffffff" />
+                  ) : avatarUrl || profile.avatar_url ? (
+                    <Image
+                      source={{ uri: (avatarUrl || profile.avatar_url) as string }}
+                      style={styles.avatarImage}
+                    />
+                  ) : (
+                    <Text style={styles.avatarText}>{initials}</Text>
+                  )}
+                </View>
+                <View style={styles.cameraBadge}>
+                  <Camera size={11} color="#ffffff" />
+                </View>
+              </TouchableOpacity>
               <View style={{ flex: 1 }}>
                 <View style={styles.nameRow}>
                   <Text style={styles.nameText}>{profile.name}</Text>
@@ -189,6 +232,23 @@ export default function PerfilScreen({ onLogout }: { onLogout?: () => void }) {
                 <View style={styles.locationRow}>
                   <MapPin size={12} color="#94a3b8" />
                   <Text style={styles.locationText}>{profile.location}</Text>
+                </View>
+                <View style={styles.photoActionsRow}>
+                  <TouchableOpacity onPress={handlePickAvatar} disabled={uploadingAvatar}>
+                    <Text style={styles.changePhotoText}>
+                      {avatarUrl || profile.avatar_url ? 'Cambiar foto' : 'Añadir foto de perfil'}
+                    </Text>
+                  </TouchableOpacity>
+                  {(avatarUrl || profile.avatar_url) && (
+                    <TouchableOpacity
+                      onPress={() => {
+                        setAvatarUrl(null);
+                        setProfile((prev) => ({ ...prev, avatar_url: null }));
+                      }}
+                    >
+                      <Text style={styles.removePhotoText}>Quitar</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               </View>
             </View>
@@ -528,13 +588,51 @@ const styles = StyleSheet.create({
     gap: 14,
     marginBottom: 14,
   },
+  avatarTouchable: {
+    position: 'relative',
+  },
   avatarBox: {
-    width: 54,
-    height: 54,
+    width: 60,
+    height: 60,
     borderRadius: 14,
     backgroundColor: '#0f172a',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  cameraBadge: {
+    position: 'absolute',
+    bottom: -4,
+    right: -4,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#2563eb',
+    borderWidth: 2,
+    borderColor: '#ffffff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 6,
+  },
+  changePhotoText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#2563eb',
+  },
+  removePhotoText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#94a3b8',
   },
   avatarText: {
     color: '#ffffff',
