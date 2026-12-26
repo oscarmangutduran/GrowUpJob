@@ -29,7 +29,7 @@ import { BrandLogo, BrandText } from '../../components/common/BrandLogo';
 import { signUpWithEmail } from '../../services/auth';
 
 interface RegisterScreenProps {
-  onRegisterSuccess: () => void;
+  onRegisterSuccess: (role?: 'candidato' | 'empresa') => void;
   onNavigateToLogin: () => void;
 }
 
@@ -59,7 +59,7 @@ export default function RegisterScreen({ onRegisterSuccess, onNavigateToLogin }:
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      onRegisterSuccess();
+      onRegisterSuccess(role);
     }, 200);
   };
 

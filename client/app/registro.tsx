@@ -9,9 +9,9 @@ export default function RegisterRoute() {
 
   return (
     <RegisterScreen
-      onRegisterSuccess={() => {
-        loginDemo();
-        router.replace('/empleo');
+      onRegisterSuccess={(role = 'candidato') => {
+        loginDemo(role);
+        router.replace((role === 'empresa' ? '/panel' : '/empleo') as any);
       }}
       onNavigateToLogin={() => router.push('/login')}
     />

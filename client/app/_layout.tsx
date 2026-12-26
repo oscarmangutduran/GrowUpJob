@@ -7,7 +7,7 @@ import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
 
 function RootAuthGate() {
-  const { session, loading } = useAuth();
+  const { session, loading, userRole } = useAuth();
   const { isDark, colors } = useTheme();
   const segments = useSegments();
   const router = useRouter();
@@ -21,9 +21,9 @@ function RootAuthGate() {
     if (!session && !inAuthRoute) {
       router.replace('/login');
     } else if (session && inAuthRoute) {
-      router.replace('/empleo');
+      router.replace((userRole === 'empresa' ? '/panel' : '/empleo') as any);
     }
-  }, [session, loading, segments, router]);
+  }, [session, loading, userRole, segments, router]);
 
   if (loading) {
     return (

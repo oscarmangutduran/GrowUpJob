@@ -3,6 +3,9 @@ import { Redirect } from 'expo-router';
 import { useAuth } from '../src/context/AuthContext';
 
 export default function IndexRoute() {
-  const { session } = useAuth();
-  return <Redirect href={session ? '/empleo' : '/login'} />;
+  const { session, userRole } = useAuth();
+  if (!session) {
+    return <Redirect href="/login" />;
+  }
+  return <Redirect href={(userRole === 'empresa' ? '/panel' : '/empleo') as any} />;
 }

@@ -12,20 +12,21 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import Svg, { Defs, Pattern, Rect, Circle, RadialGradient, Stop } from 'react-native-svg';
-import { Mail, Lock, Eye, EyeOff, Sparkles, ArrowRight, ShieldAlert, Check } from 'lucide-react-native';
+import { Mail, Lock, Eye, EyeOff, Sparkles, ArrowRight, ShieldAlert, Check, User, Building2 } from 'lucide-react-native';
 import { BrandLogo, BrandText } from '../../components/common/BrandLogo';
 import { GoogleIcon } from '../../components/common/GoogleIcon';
 import { LinkedinIcon } from '../../components/common/LinkedinIcon';
 import { signInWithLinkedIn, signInWithGoogle, signInWithEmail } from '../../services/auth';
 
 interface LoginScreenProps {
-  onLoginSuccess: () => void;
+  onLoginSuccess: (role?: 'candidato' | 'empresa') => void;
   onNavigateToRegister: () => void;
 }
 
 export default function LoginScreen({ onLoginSuccess, onNavigateToRegister }: LoginScreenProps) {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
+  const [role, setRole] = useState<'candidato' | 'empresa'>('candidato');
 
   const [email, setEmail] = useState(() => {
     if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
@@ -52,7 +53,7 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToRegister }: Lo
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      onLoginSuccess();
+      onLoginSuccess(role);
     }, 200);
   };
 
@@ -61,7 +62,7 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToRegister }: Lo
     setSocialLoading('google');
     setTimeout(() => {
       setSocialLoading(null);
-      onLoginSuccess();
+      onLoginSuccess(role);
     }, 200);
   };
 
@@ -70,7 +71,7 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToRegister }: Lo
     setSocialLoading('linkedin');
     setTimeout(() => {
       setSocialLoading(null);
-      onLoginSuccess();
+      onLoginSuccess(role);
     }, 200);
   };
 
@@ -90,6 +91,35 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToRegister }: Lo
         <Text style={styles.cardSubtitle}>
           Ingresa tus credenciales para acceder a tu panel.
         </Text>
+      </View>
+
+      {/* Role Selector */}
+      <View style={styles.roleSegmented}>
+        <TouchableOpacity
+          style={[styles.roleTab, role === 'candidato' && styles.roleTabActive]}
+          onPress={() => setRole('candidato')}
+          activeOpacity={0.8}
+        >
+          <User size={14} color={role === 'candidato' ? '#0f172a' : '#64748b'} />
+          <Text style={[styles.roleTabText, role === 'candidato' && styles.roleTabTextActive]}>
+            Candidato
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.roleTab, role === 'empresa' && styles.roleTabActive]}
+          onPress={() => setRole('empresa')}
+          activeOpacity={0.8}
+        >
+          <Building2 size={14} color={role === 'empresa' ? '#2563eb' : '#64748b'} />
+          <Text
+            style={[
+              styles.roleTabText,
+              role === 'empresa' && [styles.roleTabTextActive, { color: '#2563eb' }],
+            ]}
+          >
+            Empresa / Empleador
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {/* Error alert */}
@@ -469,7 +499,36 @@ const styles = StyleSheet.create({
     }),
   },
   cardHeader: {
-    marginBottom: 20,
+    marginBottom: 16,
+  },
+  roleSegmented: {
+    flexDirection: 'row',
+    backgroundColor: '#f1f5f9',
+    borderRadius: 11,
+    padding: 4,
+    marginBottom: 18,
+    gap: 4,
+  },
+  roleTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: 8,
+  },
+  roleTabActive: {
+    backgroundColor: '#ffffff',
+  },
+  roleTabText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#64748b',
+  },
+  roleTabTextActive: {
+    color: '#0f172a',
+    fontWeight: '700',
   },
   cardTitle: {
     fontSize: 24,
