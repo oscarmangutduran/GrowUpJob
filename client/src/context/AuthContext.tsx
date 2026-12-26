@@ -5,8 +5,30 @@ import { getStoredAvatar, saveStoredAvatar } from '../services/avatarStorage';
 
 const LOCAL_PROFILE_KEY = 'growupjob_user_profile';
 const LOCAL_ROLE_KEY = 'growupjob_user_role';
+const LOCAL_COMPANY_KEY = 'growupjob_company_profile';
 
 export type UserRole = 'candidato' | 'empresa';
+
+export interface StoredCompanyProfile {
+  nombre: string;
+  sector: string;
+  tamano: string;
+  ubicacion: string;
+  web: string;
+  descripcion: string;
+  logoUrl: string | null;
+}
+
+const DEFAULT_COMPANY_PROFILE: StoredCompanyProfile = {
+  nombre: 'NexTech Solutions',
+  sector: 'Cloud Engineering & DevOps',
+  tamano: '250–500 empleados',
+  ubicacion: 'Madrid, España · 100% Remoto',
+  web: 'nextech.solutions',
+  descripcion:
+    'Autonomía de equipos, respuesta garantizada en menos de 24 horas y presupuesto anual individual para certificaciones.',
+  logoUrl: null,
+};
 
 export interface StoredUserProfile {
   name: string;
@@ -130,6 +152,26 @@ function getStoredUserRole(): UserRole {
   return 'candidato';
 }
 
+function getStoredCompanyProfile(): StoredCompanyProfile {
+  if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(LOCAL_COMPANY_KEY);
+      if (raw) {
+        return { ...DEFAULT_COMPANY_PROFILE, ...JSON.parse(raw) };
+      }
+    } catch {
+      // ignore invalid JSON
+    }
+  }
+  return DEFAULT_COMPANY_PROFILE;
+}
+
+function saveStoredCompanyProfile(profile: StoredCompanyProfile) {
+  if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
+    localStorage.setItem(LOCAL_COMPANY_KEY, JSON.stringify(profile));
+  }
+}
+
 function saveStoredUserProfile(profile: StoredUserProfile) {
   if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
     localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(profile));
@@ -151,6 +193,8 @@ interface AuthContextValue {
   setAvatarUrl: (url: string | null) => void;
   userProfile: StoredUserProfile;
   updateUserProfile: (updates: Partial<StoredUserProfile>) => void;
+  companyProfile: StoredCompanyProfile;
+  updateCompanyProfile: (updates: Partial<StoredCompanyProfile>) => void;
   employerOffers: EmployerJobOffer[];
   addEmployerOffer: (offer: EmployerJobOffer) => void;
   loginDemo: (role?: UserRole) => void;
@@ -166,6 +210,8 @@ const AuthContext = createContext<AuthContextValue>({
   setAvatarUrl: () => {},
   userProfile: DEFAULT_USER_PROFILE,
   updateUserProfile: () => {},
+  companyProfile: DEFAULT_COMPANY_PROFILE,
+  updateCompanyProfile: () => {},
   employerOffers: INITIAL_EMPLOYER_OFFERS,
   addEmployerOffer: () => {},
   loginDemo: () => {},
@@ -178,6 +224,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [userRole, setUserRoleState] = useState<UserRole>(() => getStoredUserRole());
   const [avatarUrl, setAvatarUrlState] = useState<string | null>(() => getStoredAvatar());
   const [userProfile, setUserProfileState] = useState<StoredUserProfile>(() => getStoredUserProfile());
+  const [companyProfile, setCompanyProfileState] = useState<StoredCompanyProfile>(() =>
+    getStoredCompanyProfile()
+  );
   const [employerOffers, setEmployerOffers] = useState<EmployerJobOffer[]>(INITIAL_EMPLOYER_OFFERS);
 
   useEffect(() => {
@@ -213,6 +262,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const updateCompanyProfile = (updates: Partial<StoredCompanyProfile>) => {
+    setCompanyProfileState((prev) => {
+      const next = { ...prev, ...updates };
+      saveStoredCompanyProfile(next);
+      return next;
+    });
+  };
+
   const addEmployerOffer = (offer: EmployerJobOffer) => {
     setEmployerOffers((prev) => [offer, ...prev]);
   };
@@ -239,6 +296,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setAvatarUrl,
         userProfile,
         updateUserProfile,
+        companyProfile,
+        updateCompanyProfile,
         employerOffers,
         addEmployerOffer,
         loginDemo,

@@ -8,11 +8,26 @@ import {
   StyleSheet,
   Modal,
   Pressable,
+  Image,
   Alert,
+  Platform,
   useWindowDimensions,
 } from 'react-native';
-import { CheckCircle2, MessageSquare, LogOut, X } from 'lucide-react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import {
+  CheckCircle2,
+  MessageSquare,
+  LogOut,
+  X,
+  Pencil,
+  Camera,
+  MapPin,
+  Globe,
+  Users,
+  Building2,
+} from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
 
 interface EmpresaReputacionScreenProps {
   onLogout?: () => void;
@@ -35,14 +50,91 @@ const INITIAL_REVIEWS = [
   },
 ];
 
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(String(reader.result || ''));
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 export default function EmpresaReputacionScreen({ onLogout }: EmpresaReputacionScreenProps) {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
   const { colors, isDark } = useTheme();
+  const { companyProfile, updateCompanyProfile } = useAuth();
 
   const [reviews, setReviews] = useState(INITIAL_REVIEWS);
   const [replyTargetId, setReplyTargetId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
+
+  // Edit Company Profile Modal
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editNombre, setEditNombre] = useState(companyProfile.nombre);
+  const [editSector, setEditSector] = useState(companyProfile.sector);
+  const [editTamano, setEditTamano] = useState(companyProfile.tamano);
+  const [editUbicacion, setEditUbicacion] = useState(companyProfile.ubicacion);
+  const [editWeb, setEditWeb] = useState(companyProfile.web);
+  const [editDescripcion, setEditDescripcion] = useState(companyProfile.descripcion);
+  const [editLogoUrl, setEditLogoUrl] = useState<string | null>(companyProfile.logoUrl);
+
+  const initials = (companyProfile.nombre || 'NT')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+
+  const openEditModal = () => {
+    setEditNombre(companyProfile.nombre);
+    setEditSector(companyProfile.sector);
+    setEditTamano(companyProfile.tamano);
+    setEditUbicacion(companyProfile.ubicacion);
+    setEditWeb(companyProfile.web);
+    setEditDescripcion(companyProfile.descripcion);
+    setEditLogoUrl(companyProfile.logoUrl);
+    setEditModalVisible(true);
+  };
+
+  const handlePickLogo = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'image/*',
+        copyToCacheDirectory: true,
+      });
+      if (result.canceled || !result.assets || result.assets.length === 0) return;
+      const asset = result.assets[0];
+      if (Platform.OS === 'web') {
+        const resp = await fetch(asset.uri);
+        const blob = await resp.blob();
+        const dataUrl = await blobToDataUrl(blob);
+        setEditLogoUrl(dataUrl);
+      } else {
+        setEditLogoUrl(asset.uri);
+      }
+    } catch {
+      Alert.alert('Error', 'No se pudo seleccionar la imagen del logo.');
+    }
+  };
+
+  const handleSaveCompanyProfile = () => {
+    if (!editNombre.trim()) {
+      Alert.alert('Campo obligatorio', 'El nombre de la empresa no puede estar vacío.');
+      return;
+    }
+    updateCompanyProfile({
+      nombre: editNombre.trim(),
+      sector: editSector.trim(),
+      tamano: editTamano.trim(),
+      ubicacion: editUbicacion.trim(),
+      web: editWeb.trim(),
+      descripcion: editDescripcion.trim(),
+      logoUrl: editLogoUrl,
+    });
+    setEditModalVisible(false);
+  };
 
   const handleSaveReply = () => {
     if (!replyText.trim() || !replyTargetId) return;
@@ -66,7 +158,7 @@ export default function EmpresaReputacionScreen({ onLogout }: EmpresaReputacionS
               <Text style={styles.eyebrowText}>ACREDITACIÓN ANTIGHOSTING & MARCA EMPLEADORA</Text>
             </View>
             <Text style={[styles.pageTitle, { color: colors.text }]}>
-              Reputación y Sello de NexTech Solutions
+              Reputación y Sello de {companyProfile.nombre}
             </Text>
             <Text style={[styles.pageSub, { color: colors.textMuted }]}>
               Tus métricas auditadas en tiempo real y reseñas verificadas de candidatos que completaron entrevistas.
@@ -75,11 +167,22 @@ export default function EmpresaReputacionScreen({ onLogout }: EmpresaReputacionS
 
           <View style={styles.headerActions}>
             <TouchableOpacity
-              style={[styles.outlineBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
-              onPress={() => Alert.alert('Perfil de Empresa', 'Editor de perfil corporativo próximamente.')}
+              style={[
+                styles.editCompanyBtn,
+                isDark && {
+                  backgroundColor: 'rgba(59, 130, 246, 0.16)',
+                  borderColor: 'rgba(96, 165, 250, 0.35)',
+                },
+              ]}
+              onPress={openEditModal}
+              activeOpacity={0.85}
             >
-              <Text style={[styles.outlineBtnText, { color: colors.text }]}>Editar perfil de empresa</Text>
+              <Pencil size={14} color={isDark ? '#60a5fa' : '#2563eb'} />
+              <Text style={[styles.editCompanyBtnText, isDark && { color: '#60a5fa' }]}>
+                Editar perfil de empresa
+              </Text>
             </TouchableOpacity>
+
             {onLogout && (
               <TouchableOpacity
                 style={[
@@ -95,6 +198,61 @@ export default function EmpresaReputacionScreen({ onLogout }: EmpresaReputacionS
                 <Text style={[styles.logoutText, isDark && { color: '#fb7185' }]}>Cerrar sesión</Text>
               </TouchableOpacity>
             )}
+          </View>
+        </View>
+
+        {/* Company Identity Summary Card */}
+        <View
+          style={[
+            styles.companySummaryCard,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <View style={styles.companyLogoBox}>
+            {companyProfile.logoUrl ? (
+              <Image source={{ uri: companyProfile.logoUrl }} style={styles.companyLogoImg} />
+            ) : (
+              <Text style={styles.companyLogoText}>{initials}</Text>
+            )}
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={styles.companyTitleRow}>
+              <Text style={[styles.companySummaryName, { color: colors.text }]}>
+                {companyProfile.nombre}
+              </Text>
+              <CheckCircle2 size={16} color="#2563eb" />
+            </View>
+            <View style={styles.companyMetaRow}>
+              <View style={styles.metaChip}>
+                <Building2 size={12} color={colors.textMuted} />
+                <Text style={[styles.metaChipText, { color: colors.textSecondary }]}>
+                  {companyProfile.sector}
+                </Text>
+              </View>
+              <View style={styles.metaChip}>
+                <Users size={12} color={colors.textMuted} />
+                <Text style={[styles.metaChipText, { color: colors.textSecondary }]}>
+                  {companyProfile.tamano}
+                </Text>
+              </View>
+              <View style={styles.metaChip}>
+                <MapPin size={12} color={colors.textMuted} />
+                <Text style={[styles.metaChipText, { color: colors.textSecondary }]}>
+                  {companyProfile.ubicacion}
+                </Text>
+              </View>
+              {!!companyProfile.web && (
+                <View style={styles.metaChip}>
+                  <Globe size={12} color="#2563eb" />
+                  <Text style={[styles.metaChipText, { color: '#2563eb', fontWeight: '600' }]}>
+                    {companyProfile.web}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <Text style={[styles.companyDesc, { color: colors.textSecondary }]}>
+              {companyProfile.descripcion}
+            </Text>
           </View>
         </View>
 
@@ -235,7 +393,7 @@ export default function EmpresaReputacionScreen({ onLogout }: EmpresaReputacionS
                     ]}
                   >
                     <Text style={[styles.replyAuthor, { color: '#2563eb' }]}>
-                      Respuesta de NexTech Solutions:
+                      Respuesta de {companyProfile.nombre}:
                     </Text>
                     <Text style={[styles.replyBody, { color: colors.textSecondary }]}>{rev.reply}</Text>
                   </View>
@@ -255,6 +413,176 @@ export default function EmpresaReputacionScreen({ onLogout }: EmpresaReputacionS
           </View>
         </View>
       </View>
+
+      {/* Edit Company Profile Modal */}
+      <Modal
+        visible={editModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setEditModalVisible(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setEditModalVisible(false)}>
+          <Pressable
+            style={[styles.editModalCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={[styles.editModalHeader, { borderBottomColor: colors.borderLight }]}>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>Editar perfil de empresa</Text>
+              <TouchableOpacity
+                style={[styles.closeBtn, { backgroundColor: colors.surfaceAlt }]}
+                onPress={() => setEditModalVisible(false)}
+              >
+                <X size={18} color={colors.textMuted} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView contentContainerStyle={styles.editModalBody}>
+              {/* Logo picker */}
+              <View
+                style={[
+                  styles.logoPickerRow,
+                  { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+                ]}
+              >
+                <TouchableOpacity style={styles.logoTouch} onPress={handlePickLogo}>
+                  <View style={styles.companyLogoBox}>
+                    {editLogoUrl ? (
+                      <Image source={{ uri: editLogoUrl }} style={styles.companyLogoImg} />
+                    ) : (
+                      <Text style={styles.companyLogoText}>{initials}</Text>
+                    )}
+                  </View>
+                  <View style={styles.cameraBadge}>
+                    <Camera size={11} color="#ffffff" />
+                  </View>
+                </TouchableOpacity>
+
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.logoPickerTitle, { color: colors.text }]}>Logo corporativo</Text>
+                  <Text style={[styles.logoPickerSub, { color: colors.textMuted }]}>
+                    Visible en ofertas, directorio y barra superior.
+                  </Text>
+                  <View style={styles.logoActions}>
+                    <TouchableOpacity onPress={handlePickLogo}>
+                      <Text style={styles.changeLogoText}>
+                        {editLogoUrl ? 'Cambiar logo' : 'Subir logo'}
+                      </Text>
+                    </TouchableOpacity>
+                    {editLogoUrl && (
+                      <TouchableOpacity onPress={() => setEditLogoUrl(null)}>
+                        <Text style={styles.removeLogoText}>Quitar</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </View>
+              </View>
+
+              <View style={styles.fieldGroup}>
+                <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>NOMBRE DE LA EMPRESA</Text>
+                <TextInput
+                  style={[
+                    styles.fieldInput,
+                    { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text },
+                  ]}
+                  value={editNombre}
+                  onChangeText={setEditNombre}
+                  placeholder="Ej. NexTech Solutions"
+                  placeholderTextColor="#94a3b8"
+                />
+              </View>
+
+              <View style={styles.rowTwoCols}>
+                <View style={[styles.fieldGroup, { flex: 1 }]}>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>SECTOR</Text>
+                  <TextInput
+                    style={[
+                      styles.fieldInput,
+                      { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text },
+                    ]}
+                    value={editSector}
+                    onChangeText={setEditSector}
+                    placeholder="Ej. Cloud & DevOps"
+                    placeholderTextColor="#94a3b8"
+                  />
+                </View>
+                <View style={[styles.fieldGroup, { flex: 1 }]}>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>TAMAÑO</Text>
+                  <TextInput
+                    style={[
+                      styles.fieldInput,
+                      { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text },
+                    ]}
+                    value={editTamano}
+                    onChangeText={setEditTamano}
+                    placeholder="Ej. 250–500 empleados"
+                    placeholderTextColor="#94a3b8"
+                  />
+                </View>
+              </View>
+
+              <View style={styles.rowTwoCols}>
+                <View style={[styles.fieldGroup, { flex: 1 }]}>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>UBICACIÓN / MODALIDAD</Text>
+                  <TextInput
+                    style={[
+                      styles.fieldInput,
+                      { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text },
+                    ]}
+                    value={editUbicacion}
+                    onChangeText={setEditUbicacion}
+                    placeholder="Ej. Madrid · 100% Remoto"
+                    placeholderTextColor="#94a3b8"
+                  />
+                </View>
+                <View style={[styles.fieldGroup, { flex: 1 }]}>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>SITIO WEB</Text>
+                  <TextInput
+                    style={[
+                      styles.fieldInput,
+                      { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text },
+                    ]}
+                    value={editWeb}
+                    onChangeText={setEditWeb}
+                    placeholder="empresa.com"
+                    placeholderTextColor="#94a3b8"
+                    autoCapitalize="none"
+                  />
+                </View>
+              </View>
+
+              <View style={styles.fieldGroup}>
+                <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+                  DESCRIPCIÓN Y CULTURA DE EMPRESA
+                </Text>
+                <TextInput
+                  style={[
+                    styles.fieldTextarea,
+                    { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text },
+                  ]}
+                  multiline
+                  numberOfLines={4}
+                  value={editDescripcion}
+                  onChangeText={setEditDescripcion}
+                  placeholder="Describe vuestra cultura, beneficios y trato a candidatos..."
+                  placeholderTextColor="#94a3b8"
+                />
+              </View>
+            </ScrollView>
+
+            <View style={[styles.editModalFooter, { borderTopColor: colors.borderLight }]}>
+              <TouchableOpacity
+                style={[styles.outlineBtn, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}
+                onPress={() => setEditModalVisible(false)}
+              >
+                <Text style={[styles.outlineBtnText, { color: colors.textSecondary }]}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.primaryBtn} onPress={handleSaveCompanyProfile}>
+                <Text style={styles.primaryBtnText}>Guardar cambios</Text>
+              </TouchableOpacity>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       {/* Reply Modal */}
       <Modal
@@ -308,7 +636,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { paddingVertical: 26, paddingHorizontal: 20, paddingBottom: 56 },
   pageContainer: { maxWidth: 1220, width: '100%', alignSelf: 'center' },
-  headerRow: { gap: 14, marginBottom: 22 },
+  headerRow: { gap: 14, marginBottom: 18 },
   headerRowDesktop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   eyebrow: {
     alignSelf: 'flex-start',
@@ -324,6 +652,18 @@ const styles = StyleSheet.create({
   pageTitle: { fontSize: 25, fontWeight: '800', marginBottom: 4 },
   pageSub: { fontSize: 13.5 },
   headerActions: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
+  editCompanyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#bfdbfe',
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  editCompanyBtnText: { fontSize: 12.5, fontWeight: '700', color: '#2563eb' },
   outlineBtn: { borderWidth: 1, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
   outlineBtnText: { fontSize: 12.5, fontWeight: '700' },
   logoutBtn: {
@@ -338,6 +678,32 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   logoutText: { fontSize: 12.5, fontWeight: '700', color: '#e11d48' },
+  companySummaryCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 20,
+    marginBottom: 20,
+  },
+  companyLogoBox: {
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+    backgroundColor: '#2563eb',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  companyLogoImg: { width: '100%', height: '100%', resizeMode: 'cover' },
+  companyLogoText: { color: '#ffffff', fontSize: 19, fontWeight: '800' },
+  companyTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 6 },
+  companySummaryName: { fontSize: 18, fontWeight: '800' },
+  companyMetaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 8 },
+  metaChip: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  metaChipText: { fontSize: 12.5 },
+  companyDesc: { fontSize: 13, lineHeight: 19 },
   darkHero: {
     backgroundColor: '#0b1121',
     borderRadius: 16,
@@ -470,6 +836,83 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
+  editModalCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    width: '100%',
+    maxWidth: 540,
+    maxHeight: '90%',
+    overflow: 'hidden',
+  },
+  editModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 22,
+    paddingVertical: 18,
+    borderBottomWidth: 1,
+  },
+  closeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editModalBody: { padding: 22, gap: 14 },
+  logoPickerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+  },
+  logoTouch: { position: 'relative' },
+  cameraBadge: {
+    position: 'absolute',
+    bottom: -4,
+    right: -4,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#2563eb',
+    borderWidth: 2,
+    borderColor: '#ffffff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoPickerTitle: { fontSize: 13.5, fontWeight: '700' },
+  logoPickerSub: { fontSize: 11.5, marginTop: 2 },
+  logoActions: { flexDirection: 'row', gap: 12, marginTop: 6 },
+  changeLogoText: { fontSize: 11.5, fontWeight: '700', color: '#2563eb' },
+  removeLogoText: { fontSize: 11.5, fontWeight: '600', color: '#94a3b8' },
+  rowTwoCols: { flexDirection: 'row', gap: 12 },
+  fieldGroup: { gap: 6 },
+  fieldLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4 },
+  fieldInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 42,
+    fontSize: 13.5,
+  },
+  fieldTextarea: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    minHeight: 88,
+    textAlignVertical: 'top',
+    fontSize: 13.5,
+  },
+  editModalFooter: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+    paddingHorizontal: 22,
+    paddingVertical: 16,
+    borderTopWidth: 1,
+  },
   primaryBtn: {
     backgroundColor: '#2563eb',
     paddingHorizontal: 16,

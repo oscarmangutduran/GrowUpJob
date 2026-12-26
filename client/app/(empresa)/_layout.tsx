@@ -27,7 +27,7 @@ export default function EmpresaGroupLayout() {
   const isDesktop = width >= 1024;
   const pathname = usePathname();
   const router = useRouter();
-  const { logout } = useAuth();
+  const { logout, companyProfile } = useAuth();
   const { colors, isDark } = useTheme();
 
   const handleLogout = async () => {
@@ -37,10 +37,22 @@ export default function EmpresaGroupLayout() {
 
   if (isDesktop) {
     const activeTab = pathnameToTab(pathname);
+    const initials = (companyProfile.nombre || 'NT')
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join('')
+      .toUpperCase();
+
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <EmpresaTopNav
           activeTab={activeTab}
+          companyName={companyProfile.nombre}
+          companyRole={companyProfile.sector || 'Portal RRHH'}
+          companyInitials={initials || 'NT'}
+          companyLogoUrl={companyProfile.logoUrl}
           onSelectTab={(tab) => router.push(TAB_TO_PATH[tab] as any)}
           onLogout={handleLogout}
         />

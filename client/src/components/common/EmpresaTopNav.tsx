@@ -7,6 +7,7 @@ import {
   Modal,
   Pressable,
   ScrollView,
+  Image,
 } from 'react-native';
 import {
   LayoutDashboard,
@@ -77,6 +78,7 @@ interface EmpresaTopNavProps {
   companyName?: string;
   companyRole?: string;
   companyInitials?: string;
+  companyLogoUrl?: string | null;
 }
 
 const NAV_ITEMS: { key: EmpresaTabKey; label: string; Icon: React.ComponentType<{ size?: number; color?: string }> }[] = [
@@ -94,6 +96,7 @@ export function EmpresaTopNav({
   companyName = 'NexTech Solutions',
   companyRole = 'Portal RRHH',
   companyInitials = 'NT',
+  companyLogoUrl = null,
 }: EmpresaTopNavProps) {
   const { isDark, colors, toggleTheme } = useTheme();
   const [modalVisible, setModalVisible] = useState(false);
@@ -213,7 +216,11 @@ export function EmpresaTopNav({
             activeOpacity={0.8}
           >
             <View style={styles.avatarCircle}>
-              <Text style={styles.avatarText}>{companyInitials}</Text>
+              {companyLogoUrl ? (
+                <Image source={{ uri: companyLogoUrl }} style={styles.avatarImage} />
+              ) : (
+                <Text style={styles.avatarText}>{companyInitials}</Text>
+              )}
             </View>
             <View>
               <Text style={[styles.companyName, { color: colors.text }]}>{companyName}</Text>
@@ -503,6 +510,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#2563eb',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
   },
   avatarText: {
     color: '#ffffff',
